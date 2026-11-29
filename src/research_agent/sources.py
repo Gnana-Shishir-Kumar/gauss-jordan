@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
-from .config import BLOCKED_DOMAINS, TIER_DOMAINS, TIER_LABELS
+from .config import BLOCKED_DOMAINS, DOMAIN_PACK, TIER_DOMAINS, TIER_LABELS
 
 PRELIMINARY_TYPES = {"conference_abstract", "preprint"}
 TYPE_LABELS = {
@@ -18,9 +18,9 @@ TYPE_LABELS = {
     "press_release": "Press release",
     "news": "News report",
 }
-_WIRES = {"prnewswire.com", "businesswire.com", "globenewswire.com"}
-_JOURNALS = set(TIER_DOMAINS[2])
-_NEWS = {"ascopost.com", "onclive.com", "targetedonc.com", "cancernetwork.com"}
+_WIRES = DOMAIN_PACK.wire_domains
+_JOURNALS = DOMAIN_PACK.journal_domains
+_NEWS = DOMAIN_PACK.news_domains
 
 
 def _base_domain(domain: str, candidates) -> str | None:
@@ -60,21 +60,23 @@ def classify(url: str, domain: str) -> str | None:
     base = _base_domain(d, [x for t in TIER_DOMAINS.values() for x in t])
     if base is None:
         return None
-    if base in ("fda.gov", "ema.europa.eu"):
+    pack = DOMAIN_PACK
+    if base in pack.regulator_domains:
         return "regulatory_action"
-    if base == "clinicaltrials.gov":
+    if base in pack.registry_domains:
         return "registry_entry"
     if base in TIER_DOMAINS[3]:
         return "conference_abstract"
     if d.startswith("dailynews.") or d.startswith("news."):
         return "news"  # e.g. ASCO Daily News on ascopubs.org is reporting, not a journal article
     if "_suppl" in u or re.search(r"/(abstract|abstracts|meeting|congress)s?/", path):
-        if base in ("asco.org", "esmo.org", "ascopubs.org", "aacrjournals.org", "annalsofoncology.org"):
+        if base in pack.abstract_path_domains:
             return "conference_abstract"
-    if base in ("esmo.org", "asco.org") and "guideline" in path:
-        return "guideline"
-    if base == "cancer.gov":
-        return "guideline" if ("pdq" in path or "guideline" in path) else "news"
+    if base in pack.guideline_paths:
+        if any(k in path for k in pack.guideline_paths[base]):
+            return "guideline"
+        if base in pack.news_unless_guideline:
+            return "news"
     if base in _WIRES:
         return "press_release"
     if base in _NEWS:

@@ -1,0 +1,24 @@
+{
+  "generated": "2026-11-25T16:14:44Z",
+  "prompt_version": "pep-2026.11.3+pep-v-2026.11.4",
+  "model_fast": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "per_claim": 8,
+  "max_papers": 30,
+  "peptides": [
+    "bpc-157",
+    "tb-500",
+    "ghk-cu",
+    "semaglutide",
+    "zx-p11"
+  ],
+  "seconds": 8.7,
+  "llm_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "pubmed_calls": 4,
+  "openfda_calls": 16,
+  "errors": [],
+  "searches_fresh": 0,
+  "searches_cached": 50,
+  "search_snapshot": "2026-11-25T16:08:20Z"
+}
