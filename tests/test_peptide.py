@@ -657,3 +657,74 @@ def test_claim_label_uses_text_for_adhoc_claims():
     from research_agent.peptide.catalog import claim_label
     assert claim_label(Claim("tendon", "x")) == "Tendon / ligament healing"
     assert claim_label(Claim("claim_c008", "Melanotan II has caused harm.")) == "Melanotan II has caused harm."
+
+
+# --- search depth: primary evidence buried by relevance ranking (the GHK-Cu case) ---------------------------------
+
+PAPERS["3001"] = dict(title="GHK-Cu loaded nanogel for wounds.", abstract=["A GHK-Cu hydrogel with silver healed wounds."],
+                      types=["Journal Article"], mesh=["Animals", "Mice"], authors=[("Form", "A")])
+PAPERS["3002"] = dict(title="GHK-Cu and rat wound healing.", abstract=["GHK-Cu increased collagen in rat wounds."],
+                      types=["Journal Article"], mesh=["Animals", "Rats"], authors=[("Maquart", "F")])
+PAPERS["3003"] = dict(title="Topical GHK-Cu in diabetic ulcers: a trial.",
+                      abstract=["GHK-Cu gel improved ulcer closure versus vehicle in patients."],
+                      types=["Journal Article"], mesh=[], authors=[("Mulder", "G")])
+FINDINGS["3001"] = [Finding(claim_id="wound", stance="supports", species="mice", sentence_ids=[1],
+                            peptide_alone=False)]
+FINDINGS["3002"] = [_f("wound", "supports", "rats", [1])]
+FINDINGS["3003"] = [_f("wound", "supports", "patients", [1])]
+
+
+class RankedHTTP(FakeHTTP):
+    """GHK-Cu primary results ranked [formulation, rat study, ..., human trial]; the human trial only surfaces
+    first when the query asks for human-study words."""
+
+    def __init__(self, with_human_trial=True):
+        super().__init__()
+        self.human = with_human_trial
+
+    async def get_json(self, url, params=None, label=""):
+        params = params or {}
+        term = params.get("term", "")
+        if "esearch" in url and "GHK" in term and '"case reports"[pt]' not in term:
+            if "patients[tiab]" in term:
+                ids = ["3003"] if self.human else []
+            elif "NOT (review" in term:
+                ids = ["3001", "3002"] + (["3003"] if self.human else [])
+            else:
+                ids = ["3001"]
+            return {"esearchresult": {"idlist": ids[: int(params.get("retmax", 20))], "count": str(len(ids))}}
+        return await super().get_json(url, params, label)
+
+
+def _ghk(tmp_path, http):
+    pm = PubMedBackend(http)
+    pm.spaced.interval = 0
+    fda = OpenFDABackend(http)
+    fda.spaced.interval = 0
+    pep = Peptide("ghk-cu", "GHK-Cu", terms=("GHK-Cu",), claims=(Claim("wound", "GHK-Cu heals wounds."),))
+    asyncio.run(run_audit([pep], llm=FakeLLM(), settings=Settings(), out_dir=tmp_path, pubmed=pm, fda=fda,
+                          per_claim=1, log=lambda *_: None, lessons=()))
+    return next(csv.DictReader((tmp_path / "cells.csv").open(encoding="utf-8")))
+
+
+def test_deepens_when_first_page_has_no_primary_finding(tmp_path):
+    cell = _ghk(tmp_path, RankedHTTP(with_human_trial=False))
+    assert cell["verdict"] == "animal_only"  # the rat study on page 2 was read
+    assert cell["primary_read"] == "2" and cell["primary_hits"] == "2"
+
+
+def test_human_search_surfaces_a_low_ranked_trial(tmp_path):
+    cell = _ghk(tmp_path, RankedHTTP(with_human_trial=True))
+    assert cell["verdict"] == "limited_human" and cell["best_level"] in ("human_observational", "human_case")
+
+
+def test_no_primary_source_note_states_search_depth(tmp_path):
+    saved = FINDINGS["3002"]
+    FINDINGS["3002"] = [Finding(claim_id="wound", stance="supports", species="rats", sentence_ids=[1],
+                                basis="background")]
+    try:
+        cell = _ghk(tmp_path, RankedHTTP(with_human_trial=False))
+    finally:
+        FINDINGS["3002"] = saved
+    assert cell["verdict"] == "no_primary_source"
+    assert cell["note"].startswith("No primary study among the top 2 of 2 primary PubMed results")
