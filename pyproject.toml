@@ -1,7 +1,7 @@
 [project]
 name = "research-agent"
 version = "0.1.0"
-description = "Dated oncology update briefs from live web evidence (Nebius Token Factory + Tavily), every claim cited and verified."
+description = "Gauss-Jordan Agent: a research agent that ties every claim to the sentences it rests on (peptide claims vs evidence; oncology update briefs)."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
