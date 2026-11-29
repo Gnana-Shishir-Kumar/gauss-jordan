@@ -9,6 +9,8 @@ It runs in two modes:
 | **Peptide claims vs evidence** | "Is this vendor or forum claim about a peptide backed by real studies, in what species, from how many independent labs, and what is the safety record?" | Sundai hack: *Peptides – Claims vs Evidence* | this README, [PEPTIDE_AUDIT.md](PEPTIDE_AUDIT.md) |
 | **Oncology update briefs** | "What has changed for this clinical question since my guideline version?" | ODSC × Nebius hackathon | [docs/ONCOLOGY.md](docs/ONCOLOGY.md) |
 
+**Team:** [@Gnana-Shishir-Kumar](https://github.com/Gnana-Shishir-Kumar) · [@pjsk02](https://github.com/pjsk02) · **Oncology demo video (2:26):** [youtu.be/LE8VsPvydoc](https://youtu.be/LE8VsPvydoc)
+
 Both modes share the same core: Nebius Token Factory models, sentence-level evidence storage, PubMed / openFDA / ClinicalTrials.gov / Crossref backends, untrusted-data handling for web text, and verdicts computed in code rather than by the model.
 
 > **Research audit, not medical or dosing advice.** The peptide mode summarizes what published abstracts do and do not support. Human-equivalent doses are a unit conversion of animal studies, never a recommendation. Zero FAERS reports for an unapproved peptide means no surveillance, not safety.
@@ -128,4 +130,4 @@ docs/ONCOLOGY.md      oncology mode (original ODSC × Nebius README)
 
 ## License
 
-To be added (the hackathon templates use MIT). The files in `evals/official/` are from sergeicu/peptide-evidence-hack, MIT License, Copyright (c) 2026 Sundai Foundation.
+MIT, see [LICENSE](LICENSE). The files in `evals/official/` are from sergeicu/peptide-evidence-hack, MIT License, Copyright (c) 2026 Sundai Foundation.
