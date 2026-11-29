@@ -27,6 +27,10 @@ from .catalog import Peptide
 from .extract import PROMPT_VERSION, Cache, findings_for
 from .records import Record, claim_query, fetch_records, search_ids, tiab
 
+MAX_DEPTH = 3  # pages of primary results read for a claim that has no counted primary finding yet
+HUMAN_WORDS = (" AND (patients[tiab] OR randomized[tiab] OR randomised[tiab] OR \"clinical trial\"[tiab]"
+               " OR volunteers[tiab] OR participants[tiab] OR \"case report\"[tiab])")
+
 
 async def _search(pubmed: PubMedBackend, cache: Cache, query: str, retmax: int, usage: dict,
                   refresh: bool = False) -> tuple[list[str], int]:
@@ -82,11 +86,17 @@ async def audit_peptide(peptide: Peptide, *, llm: LLMClient, settings: Settings,
     via: dict[str, str] = {}
     claim_hits: dict[str, int] = {}
     per_claim_ids: list[list[str]] = []
+    primary_hits: dict[str, int] = {}
     for c in peptide.claims:
-        # primary studies first; then a couple of any-type hits (reviews, case reports) so the atlas can show them
-        ids, _ = await search(claim_query(peptide.terms, c.terms, primary=True), per_claim)
+        # Human studies first: PubMed's relevance ranking can bury them under preclinical and formulation papers
+        # (GHK-Cu's randomized ulcer trial ranked 27th). Then primary studies, then a couple of any-type hits
+        # (reviews, case reports) so the atlas can show them.
+        human, _ = await search(claim_query(peptide.terms, c.terms, primary=True) + HUMAN_WORDS,
+                                max(3, per_claim // 2))
+        prim, primary_hits[c.id] = await search(claim_query(peptide.terms, c.terms, primary=True), per_claim)
         extra, n = await search(claim_query(peptide.terms, c.terms), max(2, per_claim // 4))
-        ids = ids + [i for i in extra if i not in ids]
+        ids = human + [i for i in prim + extra if i not in human]
+        ids = list(dict.fromkeys(ids))
         claim_hits[c.id] = n
         for i in ids:
             via.setdefault(i, "name")
@@ -126,12 +136,42 @@ async def audit_peptide(peptide: Peptide, *, llm: LLMClient, settings: Settings,
     log(f"  {peptide.name}: {name_total} PubMed records name it; auditing {len(records)} papers"
         + (f" ({len(new_pmids)} added to PubMed since {new_since})" if new_since else ""))
 
-    groups = labs.cluster(records)
-    group_info = labs.group_labels(records, groups)
     sem = asyncio.Semaphore(settings.limits.max_concurrency)
     per_paper = await asyncio.gather(*(findings_for(llm, settings, cache, peptide, r, sem, usage, lessons, repair)
                                          for r in records))
     rows = [row for paper in per_paper for row in paper]
+
+    # Read deeper when nothing counts. A claim with no counted primary finding after the first page gets the next
+    # page of primary results, up to MAX_DEPTH pages, so "no primary source" means "not in the top N results", not
+    # "not in the 8 we happened to read" (GHK-Cu's rat wound study ranked 15th behind formulation papers).
+    depth = {c.id: min(per_claim, primary_hits[c.id]) for c in peptide.claims}
+    seen = {r.pmid for r in records}
+    for page in range(2, MAX_DEPTH + 1):
+        weak = [c for c in peptide.claims
+                if not any(r["counts"] and r["level"] != "review" for r in rows if r["claim_id"] == c.id)
+                and primary_hits[c.id] > per_claim * (page - 1)]
+        if not weak:
+            break
+        more: list[str] = []
+        for c in weak:
+            ids, _ = await search(claim_query(peptide.terms, c.terms, primary=True), per_claim * page)
+            more += [i for i in ids[per_claim * (page - 1):] if i not in seen and i not in more]
+            depth[c.id] = min(per_claim * page, primary_hits[c.id])
+        if not more:
+            continue
+        extra_recs = await _records(pubmed, cache, more)
+        usage["pubmed_calls"] += (len(more) + 39) // 40
+        for r in extra_recs:
+            r.matched_via = "name"
+        seen |= {r.pmid for r in extra_recs}
+        records += extra_recs
+        found = await asyncio.gather(*(findings_for(llm, settings, cache, peptide, r, sem, usage, lessons, repair)
+                                       for r in extra_recs))
+        rows += [row for paper in found for row in paper]
+        log(f"    read page {page} for {', '.join(c.id for c in weak)}: {len(extra_recs)} more papers")
+
+    groups = labs.cluster(records)
+    group_info = labs.group_labels(records, groups)
     for row in rows:
         row["new_since_last"] = row["pmid"] in new_pmids
         row["group"] = groups.get(row["pmid"], "")
@@ -139,6 +179,11 @@ async def audit_peptide(peptide: Peptide, *, llm: LLMClient, settings: Settings,
 
     cells = [aggregate.cell(peptide, c, [r for r in rows if r["claim_id"] == c.id], group_info, claim_hits[c.id])
              for c in peptide.claims]
+    for c, cell in zip(peptide.claims, cells):
+        cell["primary_hits"], cell["primary_read"] = primary_hits[c.id], depth[c.id]
+        if cell["verdict"] == "no_primary_source" and primary_hits[c.id]:
+            cell["note"] = (f"No primary study among the top {depth[c.id]} of {primary_hits[c.id]} primary PubMed "
+                            f"results. " + cell.get("note", "")).strip()
 
     appr = await safety.approval(fda, peptide.fda_names or (peptide.name,))
     fa = await safety.faers(fda, peptide.fda_names or (peptide.name,))

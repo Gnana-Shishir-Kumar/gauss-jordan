@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T18:36:34Z",
+  "generated": "2026-11-29T20:19:08Z",
   "prompt_version": "pep-2026.11.3+pep-v-2026.11.4",
   "model_fast": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
   "per_claim": 8,
@@ -13,15 +13,15 @@
   ],
   "lessons": [],
   "repair": true,
-  "seconds": 9.3,
-  "llm_calls": 0,
-  "input_tokens": 0,
-  "output_tokens": 0,
-  "pubmed_calls": 14,
+  "seconds": 261.3,
+  "llm_calls": 41,
+  "input_tokens": 39211,
+  "output_tokens": 48156,
+  "pubmed_calls": 28,
   "openfda_calls": 18,
   "errors": [],
-  "searches_fresh": 10,
-  "searches_cached": 58,
+  "searches_fresh": 21,
+  "searches_cached": 51,
   "search_snapshot": "2026-11-25T16:08:20Z",
-  "watched_at": "2026-11-29T18:36:24Z"
+  "repair_calls": 2
 }
