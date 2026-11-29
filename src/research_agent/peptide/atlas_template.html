@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Peptide Claim Atlas</title>
+<style>
+  :root {
+    --bg: #f5fbf5; --panel: #ffffff; --text: #171d19; --muted: #3d4a42; --rule: #bccac0; --hover: #e9efe9;
+    --surf-low: #eff5ef; --surf: #e9efe9; --surf-high: #e3eae4; --surf-low2: #ffffff;
+    --s0: #eff5ef; --s1: #d8e6dc; --s2: #bcead1; --s3: #3d6753; --s4: #006c4b; --s5: #006c4b;
+    --con: #b85d19; --con-bg: #ffe7d2; --warn: #815521; --link: #0b62a8; --focus: #006c4b;
+    --pri: #006c4b; --pri-c: #6ce5b1; --on-pri-c: #003825;
+    --v-sup: #6ce5b1; --v-sup-fg: #003825; --v-lim: #3d6753; --v-lim-fg: #ffffff; --v-ani: #bcead1; --v-ani-fg: #0a3826;
+    --v-vit: #dee4de; --v-vit-fg: #171d19; --v-rev: #eff5ef; --v-rev-fg: #3d4a42;
+    --edge-ani: #6f9f88; --edge-lim: #2e7d5b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f0e; --panel: #0f1513; --text: #e6ecea; --muted: #a8b8b2; --rule: #2f3b37; --hover: #1a221f;
+      --surf-low: #141b19; --surf: #1a221f; --surf-high: #222b28; --surf-low2: #080b0a;
+      --s0: #1a221f; --s1: #2c3633; --s2: #1a4d43; --s3: #163d35; --s4: #6ce5b1; --s5: #6ce5b1;
+      --con: #e07a35; --con-bg: #3a2216; --warn: #ffc485; --link: #6cb6ff; --focus: #9dffd0;
+      --pri: #9dffd0; --pri-c: #6ce5b1; --on-pri-c: #003825;
+      --v-sup: #6ce5b1; --v-sup-fg: #003825; --v-lim: #163d35; --v-lim-fg: #bce8da; --v-ani: #1a4d43; --v-ani-fg: #d9f5ec;
+      --v-vit: #2c3633; --v-vit-fg: #e6ecea; --v-rev: #1a221f; --v-rev-fg: #a8b8b2; --edge-ani: #3f9585; --edge-lim: #8fd6b8;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f0e; --panel: #0f1513; --text: #e6ecea; --muted: #a8b8b2; --rule: #2f3b37; --hover: #1a221f;
+    --surf-low: #141b19; --surf: #1a221f; --surf-high: #222b28; --surf-low2: #080b0a;
+    --s0: #1a221f; --s1: #2c3633; --s2: #1a4d43; --s3: #163d35; --s4: #6ce5b1; --s5: #6ce5b1;
+    --con: #e07a35; --con-bg: #3a2216; --warn: #ffc485; --link: #6cb6ff; --focus: #9dffd0;
+    --pri: #9dffd0; --pri-c: #6ce5b1; --on-pri-c: #003825;
+    --v-sup: #6ce5b1; --v-sup-fg: #003825; --v-lim: #163d35; --v-lim-fg: #bce8da; --v-ani: #1a4d43; --v-ani-fg: #d9f5ec;
+    --v-vit: #2c3633; --v-vit-fg: #e6ecea; --v-rev: #1a221f; --v-rev-fg: #a8b8b2; --edge-ani: #3f9585; --edge-lim: #8fd6b8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  a { color: var(--link); }
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; }
+  .kicker { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 17px; margin: 36px 0 10px; }
+  .lede { color: var(--muted); max-width: 52em; margin: 0 0 14px; }
+  .warn-box { border-left: 3px solid var(--warn); padding: 8px 12px; background: var(--panel); color: var(--text); font-size: 13px; margin: 0 0 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 18px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--rule); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+  @media (max-width: 1240px) { .layout { grid-template-columns: 1fr; } .panel { position: static; max-height: none; } }
+  .grid-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; }
+  table.grid { border-collapse: separate; border-spacing: 4px; min-width: 560px; }
+  table.grid th { font-size: 12px; color: var(--muted); font-weight: 600; text-align: left; padding: 2px 4px; vertical-align: bottom; }
+  table.grid th.row { white-space: nowrap; color: var(--text); font-size: 13px; }
+  table.grid th.row small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+  td.cell { width: 86px; min-width: 86px; height: 58px; border-radius: 6px; padding: 6px 16px 6px 6px; font-size: 10.5px; line-height: 1.25; cursor: pointer; vertical-align: top; border: 1px solid transparent; position: relative; }
+  td.cell:hover { outline: 2px solid var(--focus); outline-offset: 1px; }
+  td.cell.sel { outline: 2px solid var(--text); outline-offset: 1px; }
+  td.cell .v { font-weight: 600; display: block; }
+  td.cell .n { opacity: .85; }
+  td.cell .flags { position: absolute; right: 5px; top: 4px; font-size: 11px; }
+  td.empty { background: transparent; }
+  .v-no_primary_source { background: transparent; border: 1px dashed var(--muted) !important; color: var(--muted); }
+  .v-review_only { background: var(--v-rev); color: var(--v-rev-fg); border: 1px solid var(--rule) !important; }
+  .v-in_vitro_only { background: var(--v-vit); color: var(--v-vit-fg); }
+  .v-animal_only { background: var(--v-ani); color: var(--v-ani-fg); }
+  .v-limited_human { background: var(--v-lim); color: var(--v-lim-fg); }
+  .v-supported_human { background: var(--v-sup); color: var(--v-sup-fg); }
+  .v-contradicted { background: var(--con-bg); border: 1px solid var(--con) !important; color: var(--text); }
+  td.cell.dim { opacity: .22; }
+
+  /* ---- Workspace: filter bar, summary, matrix/graph switch, inspector ---- */
+  .ws { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; margin: 8px 0 0; }
+  .ws-top { padding: 16px; border-bottom: 1px solid var(--rule); background: var(--surf-low); display: flex; flex-direction: column; gap: 12px; }
+  .ws-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .search { flex: 1 1 320px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 8px; background: var(--surf-low2); border: 1px solid var(--rule); }
+  .search:focus-within { border-color: var(--pri); }
+  .search svg { flex: none; color: var(--pri); }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; outline: none; padding: 4px 0; }
+  .search input::placeholder { color: var(--muted); }
+  .btn { font: inherit; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+         background: var(--surf); color: var(--text); border: 1px solid var(--rule); transition: background-color .1s ease-out; white-space: nowrap; }
+  .btn:hover { background: var(--surf-high); }
+  .btn.pri, .btn[aria-pressed="true"] { background: var(--pri-c); color: var(--on-pri-c); border-color: var(--pri-c); }
+  .btn.pri:hover { opacity: .9; }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .chips > span, .ws-hint { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .ws-hint { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  .qchip { font: inherit; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+           background: var(--surf); color: var(--muted); border: 1px solid var(--rule); transition: border-color .1s ease-out, color .1s ease-out; }
+  .qchip:hover { border-color: var(--pri); color: var(--text); }
+  .qchip[aria-pressed="true"] { border-color: var(--pri); color: var(--text); background: var(--surf-high); }
+  .qchip i { font-style: normal; color: var(--pri); }
+  .summary { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 6px; background: var(--surf); border: 1px solid var(--rule); font-size: 12px; line-height: 18px; }
+  .summary b { font-weight: 600; }
+  .summary .ico { color: var(--pri); flex: none; line-height: 18px; }
+  .ws-head { padding: 12px 16px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; }
+  .ws-head h2 { margin: 0; font-size: 18px; font-weight: 500; }
+  .ws-head .legend { margin: 0; padding-top: 4px; }
+  .ws-head .filters { margin: 0; }
+  .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 6px; background: var(--surf); border: 1px solid var(--rule); }
+  .tabs button { font: inherit; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 4px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { background: var(--pri-c); color: var(--on-pri-c); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: stretch; }
+  .split > .left { border-right: 1px solid var(--rule); background: var(--surf-low2); padding: 16px; min-width: 0; }
+  .split > .left .grid-wrap { border: 0; padding: 0; background: transparent; }
+  .split .panel { border: 0; border-radius: 0; background: var(--surf-low); position: sticky; top: 0; max-height: 760px; }
+  @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } .split > .left { border-right: 0; border-bottom: 1px solid var(--rule); } .split .panel { position: static; max-height: none; } }
+  .graph-box { overflow-x: auto; border-radius: 12px; background: var(--surf-low); border: 1px solid var(--rule); padding: 12px; }
+  .graph-box svg { min-width: 640px; display: block; }
+  .graph-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); margin: 0 0 10px; }
+  svg .gnode rect { fill: var(--surf); stroke: var(--rule); }
+  svg .gnode.sel rect { stroke: var(--text); stroke-width: 2; }
+  svg .gnode.ctl rect { stroke: var(--pri-c); }
+  svg .gnode.neg rect { stroke-dasharray: 4 3; }
+  svg .gnode { cursor: pointer; }
+  svg .gnode .t { font-size: 14px; font-weight: 600; fill: var(--text); }
+  svg .gnode .s { font-size: 11px; fill: var(--muted); }
+  svg .gedge { fill: none; cursor: pointer; transition: opacity .1s ease-out; }
+  svg .gedge:hover { opacity: 1 !important; }
+  svg .gedge.dim { opacity: .12 !important; }
+  svg .pill rect { stroke: var(--text); stroke-width: 1.5; fill: var(--surf-high); }
+  svg .pill text { font-family: ui-monospace, Consolas, monospace; font-size: 11px; fill: var(--text); }
+  .cmp-card { border: 1px solid var(--rule); border-radius: 8px; padding: 12px; background: var(--surf); margin: 0 0 12px; font-size: 12.5px; }
+  .cmp-card h3 { margin: 0 0 2px; font-size: 14px; }
+  .cmp-card .vl { color: var(--pri); font-variant-numeric: tabular-nums; margin: 0 0 8px; display: block; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; }
+  .mode-pill { font-family: ui-monospace, Consolas, monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--rule); background: var(--surf); color: var(--muted); white-space: nowrap; }
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .panel h3 { margin: 0 0 4px; font-size: 15px; }
+  .panel .claim { font-style: italic; margin: 0 0 10px; }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 3px 10px; font-size: 12.5px; margin: 0 0 12px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .note { border-left: 3px solid var(--warn); padding: 6px 10px; font-size: 12.5px; margin: 0 0 12px; background: var(--bg); }
+  .finding { border-top: 1px solid var(--rule); padding: 10px 0; font-size: 12.5px; }
+  .finding .hd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--rule); white-space: nowrap; }
+  .tag.ok { border-color: var(--s4); color: var(--s5); }
+  .tag.bad { border-color: var(--con); color: var(--con); }
+  .tag.sup { background: var(--s1); }
+  .tag.con { background: var(--con-bg); }
+  blockquote { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--rule); color: var(--muted); font-size: 12px; }
+  .filters { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin: 0 0 8px; flex-wrap: wrap; }
+  .filters button { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--pri-c); border-color: var(--pri-c); color: var(--on-pri-c); }
+  table.data { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  table.data th, table.data td { padding: 7px 9px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  table.data th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tbl-wrap { overflow-x: auto; }
+  .muted { color: var(--muted); }
+  svg text { fill: var(--text); font-size: 11px; }
+  svg .lbl-muted { fill: var(--muted); }
+  .methods p, .methods li { max-width: 56em; color: var(--text); }
+  .methods code { font-size: 12px; }
+  .empty-panel { color: var(--muted); }
+  h3.sub { font-size: 14px; margin: 22px 0 6px; }
+  .lv-human { stroke: var(--s5); fill: var(--s5); } .lv-animal { stroke: var(--warn); fill: var(--warn); }
+  .lv-cells { stroke: var(--muted); fill: var(--muted); } .lv-review { stroke: var(--rule); fill: var(--rule); }
+  .lv-con { stroke: var(--con); fill: var(--con); }
+  .sw.lv-human { background: var(--s5); } .sw.lv-animal { background: var(--warn); } .sw.lv-cells { background: var(--muted); }
+  .sw.lv-review { background: var(--rule); } .sw.lv-con { background: var(--con); }
+  svg .node-g { fill: var(--panel); stroke: var(--text); stroke-width: 1; }
+  svg .node-c { fill: var(--s1); stroke: var(--s4); }
+  svg line.edge { stroke-opacity: .55; }
+  svg .axis { stroke: var(--rule); }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="kicker">Claims vs evidence · peptides</p>
+  <h1>Peptide claim atlas</h1>
+  <p class="lede" id="lede"></p>
+  <div class="warn-box">Research audit, not medical advice. It shows what published abstracts do and do not support. It is not a dosing guide; human-equivalent doses are a unit conversion of animal studies, not a recommendation.</div>
+  <div class="stats" id="stats"></div>
+
+  <section class="ws" id="map" aria-label="Claim and peptide workspace">
+    <div class="ws-top">
+      <div class="ws-row">
+        <form class="search" id="qForm" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" aria-label="Filter claims" placeholder="Filter by peptide, claim or verdict, e.g. tendon, animal, semaglutide" autocomplete="off"/>
+          <button class="btn pri" type="submit">Filter</button>
+        </form>
+        <button class="btn" id="cmpBtn" type="button" aria-pressed="false"><span aria-hidden="true">⇄</span>Compare claims</button>
+      </div>
+      <div class="ws-row" style="justify-content:space-between">
+        <div class="chips" id="chips"><span>Quick filters:</span>
+          <button class="qchip" type="button" data-chip="human" aria-pressed="false"><i aria-hidden="true">✓</i>Only supported in humans</button>
+          <button class="qchip" type="button" data-chip="single" aria-pressed="false"><i aria-hidden="true">⚑</i>Rests on one lab</button>
+          <button class="qchip" type="button" data-chip="none" aria-pressed="false"><i aria-hidden="true">∅</i>No primary source</button>
+          <button class="qchip" type="button" data-chip="reset" aria-pressed="false"><i aria-hidden="true">▦</i>Show full atlas</button>
+        </div>
+        <span class="ws-hint">Click a cell or line to inspect · Compare picks two</span>
+      </div>
+      <div class="summary" id="summary" aria-live="polite"></div>
+    </div>
+    <div class="ws-head">
+      <div class="ws-row" style="justify-content:space-between">
+        <div class="ws-row">
+          <h2 id="viewTitle">Claim × peptide map</h2>
+          <span class="count" id="wsCount"></span>
+          <div class="tabs" role="tablist" aria-label="Map view">
+            <button role="tab" id="tabMatrix" aria-selected="true" type="button">Matrix</button>
+            <button role="tab" id="tabGraph" aria-selected="false" type="button">Graph</button>
+          </div>
+        </div>
+        <div class="filters"><span>Show:</span>
+          <button id="fAll" aria-pressed="true">all verified findings</button>
+          <button id="fLolo" aria-pressed="false">without each claim's top lab</button>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="split">
+      <div class="left">
+        <div id="matrixView"><div class="grid-wrap"><table class="grid" id="grid"></table></div></div>
+        <div id="graphView" hidden>
+          <div class="graph-note"><span>Peptides on the left, claim types on the right. Each line is one cell of the map; click it to inspect.</span>
+            <span>Solid = has a primary source · dashed = none · thicker = more supporting papers</span></div>
+          <div class="graph-box" id="graphBox"></div>
+        </div>
+      </div>
+      <aside class="panel" id="panel"><p class="empty-panel">Select a cell to see the papers, quoted sentences and checks behind its verdict.</p></aside>
+    </div>
+  </section>
+
+  <h2 id="safety">Safety record</h2>
+  <div class="tbl-wrap"><table class="data" id="safetyTbl"></table></div>
+
+  <h2 id="labs">Who produced the evidence</h2>
+  <p class="lede">Each peptide's audited papers, grouped into research groups (author clusters). A wide bar from one group means the literature leans on one lab, which is exactly what the leave-one-lab-out check tests.</p>
+  <div class="grid-wrap" id="labWrap"></div>
+
+  <h2 id="graph">Evidence graph</h2>
+  <p class="lede">What kind of evidence each peptide has, in which species, at what size, dose and route, and which labs it comes from. Only verified findings (passed citation and entailment checks, about this study's own result) are counted.</p>
+  <div class="filters" id="egPick"></div>
+
+  <h3 class="sub">Evidence level</h3>
+  <div class="grid-wrap" id="egLevels"></div>
+
+  <h3 class="sub">Claims and the labs behind them</h3>
+  <p class="lede">Each line is a verified finding linking a claim to the lab that produced it. Many lines converging on one group means the claim leans on one lab. Line colour is the evidence level; group size is its number of audited papers.</p>
+  <div class="grid-wrap" id="egNet"></div>
+
+  <h3 class="sub">Study size</h3>
+  <p class="lede">Subjects per finding (log scale), when the abstract states it. Blank counts are not shown.</p>
+  <div class="grid-wrap" id="egSize"></div>
+
+  <h3 class="sub">Species, dose and route</h3>
+  <div class="tbl-wrap"><table class="data" id="egTbl"></table></div>
+
+  <h2 id="methods">Methods</h2>
+  <div class="methods">
+    <ol>
+      <li><b>Search.</b> For each claim, PubMed (title/abstract) is searched for the peptide's names AND the claim's terms. For TB-500, the parent protein thymosin beta-4 is searched separately and its papers are marked <i>proxy</i>.</li>
+      <li><b>Records.</b> Title, abstract, publication types, MeSH terms, authors and affiliations come from PubMed itself. The abstract is split into numbered sentences (S0 = title).</li>
+      <li><b>Findings.</b> One model call per paper reports, for each claim, a stance, species, subject count, dose and route, and must cite sentence numbers.</li>
+      <li><b>Three checks.</b> (1) numbers: subject counts and doses must appear in the cited sentences, or they are blanked; (2) citations: cited sentence numbers must exist; (3) entailment: a second model call must judge the cited sentences as stating the finding. Only findings passing (2) and (3) count.</li>
+      <li><b>Evidence level</b> is set in code from publication type, MeSH and the finding's species: a rat study can never count as human evidence.</li>
+      <li><b>Research groups</b> are connected components of papers sharing a senior author or two co-authors. Deliberately conservative: it can only make evidence look less independent.</li>
+      <li><b>Verdict</b> (in code): <i>supported in humans</i> needs a supporting human trial from ≥2 groups; <i>contradicted</i> means human trials contradict or tested-and-null findings outweigh support; otherwise the verdict is the strongest supporting level.</li>
+      <li><b>Leave-one-lab-out.</b> Every finding from the group behind the most support is dropped and the verdict recomputed. ⚑ marks claims that get weaker.</li>
+      <li><b>Safety.</b> FDA approval from Drugs@FDA, adverse event reports from FAERS (openFDA), case reports from PubMed. Zero FAERS reports for an unapproved peptide means no surveillance, not no harm.</li>
+      <li><b>Dose.</b> Animal doses are converted to a human-equivalent dose by body-surface-area scaling (FDA 2005 guidance, Km factors) for a 70 kg adult, only to compare with the dose a claim states.</li>
+    </ol>
+    <p class="muted"><b>Limits:</b> abstracts only (full text, figures and supplements are not read); PubMed only (no Embase, no preprints); author clustering is a heuristic; capped at the most relevant papers per claim; model outputs are checked but can still be wrong; click any cell to check the quotes yourself.</p>
+    <p class="muted" id="runInfo"></p>
+  </div>
+</div>
+
+<script id="atlas-data" type="application/json">__ATLAS_JSON__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("atlas-data").textContent);
+const DASH = "—";
+let MODE = "all", SEL = null;            // SEL: the cell shown in the inspector, [peptide, claim]
+let PICKS = [], CMP = false;               // compare mode keeps the last two picked cells
+let Q = "", CHIP = "", VIEW = "matrix";    // text filter, quick filter, matrix | graph
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const num = v => typeof v === "number" && isFinite(v);
+const fmt = v => num(v) ? (Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : +v.toFixed(2)) : DASH;
+const VL = Object.fromEntries(D.verdicts.map(v => [v.id, v.label]));
+const cellOf = (p, c) => D.cells.find(x => x.peptide === p && x.claim_id === c);
+const findingsOf = (p, c) => D.findings.filter(f => f.peptide === p && f.claim_id === c);
+
+function lede() {
+  const r = D.run || {};
+  document.getElementById("lede").textContent =
+    `What PubMed abstracts actually show for ${D.peptides.length} peptides and ${D.cells.length} claims made on vendor pages and forums. ` +
+    `Every verdict is computed in code from findings that cite their sentences and passed verification.`;
+  const ver = D.findings.filter(f => f.counts === true).length;
+  const papers = new Set(D.findings.map(f => f.pmid)).size;
+  const nosrc = D.cells.filter(c => c.verdict === "no_primary_source").length;
+  const lolo = D.cells.filter(c => c.survives_leave_one_lab_out === false).length;
+  const stats = [[papers, "papers with findings"], [ver, "verified findings"], [D.findings.length - ver, "findings rejected by checks"],
+                 [nosrc, "claims with no primary source"], [lolo, "claims that rest on one lab"]];
+  document.getElementById("stats").innerHTML = stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join("");
+  document.getElementById("runInfo").textContent = r.generated ?
+    `Generated ${r.generated} · prompt ${r.prompt_version || DASH} · model ${r.model_fast || DASH} · ${r.llm_calls ?? DASH} model calls · ${r.pubmed_calls ?? DASH} PubMed calls · ${r.seconds ?? DASH}s` : "";
+}
+
+function legend() {
+  const order = ["supported_human", "limited_human", "animal_only", "in_vitro_only", "review_only", "no_primary_source", "contradicted"];
+  document.getElementById("legend").innerHTML = order.map(v => `<span class="chip"><i class="sw v-${v}"></i>${esc(VL[v])}</span>`).join("") +
+    `<span class="chip">⚑ rests on one lab</span><span class="chip">◐ parent-molecule studies only</span>`;
+}
+
+function shown(c) {
+  if (MODE === "lolo" && c.verdict_without_top_group) return c.verdict_without_top_group;
+  return c.verdict;
+}
+
+function grid() {
+  const t = document.getElementById("grid");
+  let h = "<thead><tr><th></th>" + D.claims.map(c => `<th scope="col">${esc(c.label)}</th>`).join("") + "</tr></thead><tbody>";
+  for (const p of D.peptides) {
+    const ctl = p.control ? `<small>${esc(p.control)} control</small>` : "";
+    h += `<tr><th class="row" scope="row">${esc(p.name)}${ctl}</th>`;
+    for (const cl of D.claims) {
+      const c = cellOf(p.id, cl.id);
+      if (!c) { h += `<td class="empty"></td>`; continue; }
+      const v = shown(c);
+      const flags = (c.survives_leave_one_lab_out === false ? "⚑" : "") + (c.proxy_only ? "◐" : "");
+      const n = c.n_supporting ? `${c.n_supporting} paper${c.n_supporting > 1 ? "s" : ""} · ${c.n_groups_supporting} lab${c.n_groups_supporting > 1 ? "s" : ""}`
+              : (c.n_contradicting ? `${c.n_contradicting} against` : `${c.pubmed_hits ?? 0} hits`);
+      const sel = picked(p.id, cl.id) ? " sel" : "";
+      const dim = matches(c) ? "" : " dim";
+      h += `<td class="cell v-${v}${sel}${dim}" tabindex="0" role="button" data-p="${esc(p.id)}" data-c="${esc(cl.id)}" aria-label="${esc(p.name)}, ${esc(cl.label)}: ${esc(VL[v])}">` +
+           `<span class="flags">${flags}</span><span class="v">${esc(VL[v])}</span><span class="n">${esc(n)}</span></td>`;
+    }
+    h += "</tr>";
+  }
+  t.innerHTML = h + "</tbody>";
+}
+
+function gateTag(name, status, note) {
+  const ok = status === "pass" || status === "supported";
+  const cls = ok ? "ok" : (status === "skipped" ? "" : "bad");
+  return `<span class="tag ${cls}" title="${esc(note || "")}">${esc(name)}: ${esc(status)}</span>`;
+}
+
+function panelHead(title, mode) {
+  return `<div class="panel-head"><span class="count">${esc(title)}</span><span class="mode-pill">${esc(mode)}</span></div>`;
+}
+
+const clip = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + " …" : t;
+
+function compareCard(pid, cid) {
+  const c = cellOf(pid, cid), p = D.peptides.find(x => x.id === pid);
+  const v = shown(c);
+  const top = findingsOf(pid, cid).filter(f => f.counts === true && f.level !== "review")
+    .sort((a, b) => LEVEL_ORDER.indexOf(b.level) - LEVEL_ORDER.indexOf(a.level))[0];
+  return `<article class="cmp-card"><h3>${esc(p.name)} × ${esc(clabel(cid))}</h3>
+    <span class="vl">${esc(VL[v])}${c.survives_leave_one_lab_out === false ? " ⚑" : ""} · ${esc(cellCount(c))}</span>
+    <dl class="kv">
+      <dt>Best supporting level</dt><dd>${esc(D.levels[c.best_level] || c.best_level || DASH)}</dd>
+      <dt>Without top group</dt><dd>${esc(VL[c.verdict_without_top_group] || DASH)}</dd>
+      <dt>Top group</dt><dd>${c.top_group_label ? `${esc(c.top_group_label)} (${fmt((c.top_group_share || 0) * 100)}%)` : DASH}</dd>
+      <dt>Species</dt><dd>${esc(c.species_supporting || DASH)}</dd>
+    </dl>
+    ${top ? `<div><a href="${esc(top.url)}" target="_blank" rel="noopener">PMID ${esc(top.pmid)}</a> · ${esc(top.year || "")} · ${esc(D.levels[top.level] || top.level)}</div>
+      <blockquote>${esc(clip(top.quote || top.summary || "", 420))}</blockquote>` : `<p class="muted">No verified primary finding.</p>`}
+  </article>`;
+}
+
+function panel() {
+  const el = document.getElementById("panel");
+  if (CMP && PICKS.length === 2) {
+    el.innerHTML = panelHead(PICKS.map(([p, c]) => `${shortName(p)} · ${clabel(c)}`).join(" vs "), "Compare (2)") +
+      PICKS.map(([p, c]) => compareCard(p, c)).join("") +
+      `<p class="muted" style="font-size:12px">Turn off Compare to see every paper, quote and check for one cell.</p>`;
+    return;
+  }
+  if (!SEL) return;
+  const [pid, cid] = SEL;
+  const c = cellOf(pid, cid), p = D.peptides.find(x => x.id === pid);
+  const fs = findingsOf(pid, cid).sort((a, b) => (b.counts === true) - (a.counts === true) || (b.year || 0) - (a.year || 0));
+  const dose = c.claim_kind === "dose" ? `<dt>Claimed dose</dt><dd>${esc(c.claimed_dose || DASH)}</dd>
+      <dt>Animal doses as HED</dt><dd>${num(c.animal_hed_mcg_min) ? `${fmt(c.animal_hed_mcg_min)}–${fmt(c.animal_hed_mcg_max)} µg per dose (70 kg)` : DASH}</dd>` : "";
+  let h = panelHead("Inspector", CMP ? "Pick a 2nd cell" : "Inspector") + `<h3>${esc(p.name)} · ${esc((D.claims.find(x => x.id === cid) || {}).label)}</h3>
+    <p class="claim">“${esc(c.claim)}”</p>
+    <dl class="kv">
+      <dt>Verdict</dt><dd><b>${esc(VL[c.verdict])}</b></dd>
+      <dt>Best supporting level</dt><dd>${esc(D.levels[c.best_level] || c.best_level || DASH)}</dd>
+      <dt>Supporting / against</dt><dd>${c.n_supporting ?? 0} / ${c.n_contradicting ?? 0} verified findings</dd>
+      <dt>Independent groups</dt><dd>${c.n_groups_supporting ?? 0}${c.top_group_label ? ` (top: ${esc(c.top_group_label)}, ${fmt((c.top_group_share || 0) * 100)}%)` : ""}</dd>
+      <dt>Without top group</dt><dd>${esc(VL[c.verdict_without_top_group] || DASH)} ${c.survives_leave_one_lab_out === false ? "⚑" : ""}</dd>
+      <dt>Subjects (supporting)</dt><dd>${fmt(c.human_subjects_supporting)} human · ${fmt(c.animal_subjects_supporting)} animal</dd>
+      <dt>Species</dt><dd>${esc(c.species_supporting || DASH)}</dd>
+      <dt>PubMed hits for claim</dt><dd>${fmt(c.pubmed_hits)}</dd>
+      ${dose}
+    </dl>`;
+  if (c.note) h += `<div class="note">${esc(c.note)}</div>`;
+  if (!fs.length) h += `<p class="muted">No paper in the audited set addresses this claim.</p>`;
+  for (const f of fs) {
+    const st = f.stance === "supports" ? "sup" : (f.stance === "contradicts" || f.stance === "no_effect" ? "con" : "");
+    h += `<div class="finding"><div class="hd">
+        <span class="tag ${st}">${esc(String(f.stance).replace("_", " "))}</span>
+        <span class="tag">${esc(D.levels[f.level] || f.level)}</span>
+        ${f.matched_via === "proxy" ? `<span class="tag">proxy</span>` : ""}
+        ${f.counts === true ? (f.level === "review" ? `<span class="tag">verified · review, context only</span>` : `<span class="tag ok">counts</span>`) : `<span class="tag bad">not counted${f.excluded ? ": " + esc(f.excluded) : ""}</span>`}
+      </div>
+      <div><a href="${esc(f.url)}" target="_blank" rel="noopener">PMID ${esc(f.pmid)}</a> · ${esc(f.year || "")} · ${esc(f.journal || "")}</div>
+      <div>${esc(f.title || "")}</div>
+      <div class="muted">${esc(f.species_raw || f.species)}${num(f.subjects_n) ? ` · n=${f.subjects_n}` : ""}${f.dose ? ` · ${esc(f.dose)}` : ""}${f.route ? ` · ${esc(f.route)}` : ""}${f.group_label ? ` · group ${esc(f.group)} (${esc(f.group_label)})` : ""}</div>
+      ${f.adverse_events ? `<div>Adverse events: ${esc(f.adverse_events)}</div>` : ""}
+      <div style="margin-top:4px">${gateTag("numbers", f.gate_numbers, f.gate_numbers_note)} ${gateTag("citations", f.gate_ids, f.gate_ids_note)} ${gateTag("entailment", f.gate_entailment, f.entailment_note)}</div>
+      ${f.quote ? `<blockquote>${esc(f.quote)}</blockquote>` : ""}
+    </div>`;
+  }
+  el.innerHTML = h;
+}
+
+function safetyTable() {
+  const t = document.getElementById("safetyTbl");
+  const rows = D.safety;
+  if (!rows.length) { t.innerHTML = "<tr><td class='muted'>No safety data in this run.</td></tr>"; return; }
+  t.innerHTML = `<thead><tr><th>Peptide</th><th>FDA approved</th><th class="num">FAERS reports</th><th>Most reported reactions</th>
+    <th class="num">PubMed case reports</th><th class="num">Papers naming it</th><th>Largest group</th></tr></thead><tbody>` +
+    rows.map(s => `<tr><td><b>${esc(s.peptide_name)}</b>${s.notes ? `<div class="muted">${esc(s.notes)}</div>` : ""}</td>
+      <td>${s.fda_approved === true ? `yes${s.first_approval ? ` (${esc(s.first_approval)})` : ""}${s.brands ? `<div class="muted">${esc(s.brands)}</div>` : ""}` : "no"}</td>
+      <td class="num">${fmt(s.faers_reports)}${s.faers_note ? `<div class="muted" style="text-align:left">${esc(s.faers_note)}</div>` : ""}</td>
+      <td>${esc(s.faers_top_reactions || DASH)}</td>
+      <td class="num">${fmt(s.pubmed_case_reports)}</td>
+      <td class="num">${fmt(s.pubmed_records_naming)}</td>
+      <td>${s.largest_group_label ? `${esc(s.largest_group_label)} · ${fmt((s.largest_group_share || 0) * 100)}% of audited papers` : DASH}</td></tr>`).join("") + "</tbody>";
+}
+
+function labChart() {
+  const wrap = document.getElementById("labWrap");
+  const W = 900, rowH = 34, left = 150, right = 20;
+  const peps = D.peptides.filter(p => D.groups.some(g => g.peptide === p.id));
+  if (!peps.length) { wrap.innerHTML = "<p class='muted'>No papers audited.</p>"; return; }
+  const H = peps.length * rowH + 30;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of audited papers by research group, per peptide">`;
+  peps.forEach((p, i) => {
+    const gs = D.groups.filter(g => g.peptide === p.id).sort((a, b) => b.n_papers - a.n_papers);
+    const total = gs.reduce((a, g) => a + g.n_papers, 0);
+    const y = 10 + i * rowH;
+    s += `<text x="0" y="${y + 15}">${esc(p.name)}</text>`;
+    let x = left;
+    gs.forEach((g, k) => {
+      const w = (W - left - right) * g.n_papers / total;
+      const fill = k === 0 ? "var(--v-sup)" : (k === 1 ? "var(--v-lim)" : (k === 2 ? "var(--v-ani)" : "var(--v-vit)"));
+      s += `<rect x="${x}" y="${y}" width="${Math.max(w - 1.5, 0.5)}" height="22" rx="3" fill="${fill}"><title>${esc(g.label)} · ${g.n_papers} papers${g.affiliation ? "\n" + esc(g.affiliation) : ""}</title></rect>`;
+      if (w > 120) s += `<text x="${x + 6}" y="${y + 15}" style="fill:${["var(--v-sup-fg)", "var(--v-lim-fg)", "var(--v-ani-fg)"][k] || "var(--text)"}">${esc(g.label)} · ${g.n_papers}</text>`;
+      x += w;
+    });
+  });
+  s += `<text class="lbl-muted" x="${left}" y="${H - 4}">Each bar = 100% of that peptide's audited papers; segments are research groups, largest first. Hover for names.</text></svg>`;
+  wrap.innerHTML = s;
+}
+
+// ---- Workspace: filtering, summary, graph view, compare ----
+const $ = id => document.getElementById(id);
+const picked = (p, c) => PICKS.some(x => x[0] === p && x[1] === c);
+const cellCount = c => c.n_supporting ? `${c.n_supporting} paper${c.n_supporting > 1 ? "s" : ""} · ${c.n_groups_supporting} lab${c.n_groups_supporting > 1 ? "s" : ""}`
+  : (c.n_contradicting ? `${c.n_contradicting} against` : `${c.pubmed_hits ?? 0} hits`);
+const shortName = id => pname(id).replace(/ \(fictional\)$/, "");
+
+function matches(c) {
+  const v = shown(c);
+  if (CHIP === "human" && v !== "supported_human") return false;
+  if (CHIP === "single" && c.survives_leave_one_lab_out !== false) return false;
+  if (CHIP === "none" && v !== "no_primary_source") return false;
+  if (!Q) return true;
+  const p = D.peptides.find(x => x.id === c.peptide) || {};
+  const hay = [c.peptide, p.name, p.control && p.control + " control", c.claim_id, clabel(c.claim_id), c.claim, VL[v],
+               c.top_group_label, c.species_supporting].join(" ").toLowerCase();
+  return Q.toLowerCase().split(/\s+/).filter(Boolean).every(t => hay.includes(t));
+}
+
+function summary() {
+  const cs = D.cells.filter(matches);
+  const el = $("summary");
+  const papers = new Set(D.findings.map(f => f.pmid)).size;
+  $("wsCount").textContent = `${D.peptides.length} peptides · ${D.claims.length} claim types · ${papers} papers audited`;
+  const lead = `<span class="ico" aria-hidden="true">Σ</span><span><b>Summary</b> <span class="muted">(computed from the verdicts${MODE === "lolo" ? ", without each claim's top lab" : ""}):</span> `;
+  if (!cs.length) { el.innerHTML = lead + "no claim matches this filter.</span>"; return; }
+  const by = {};
+  for (const c of cs) (by[shown(c)] = by[shown(c)] || []).push(c);
+  const name = c => `${shortName(c.peptide)} · ${clabel(c.claim_id)}`;
+  const part = (v, list) => list.length <= 3 ? `${list.length} ${VL[v].toLowerCase()} (${list.map(name).join(", ")})` : `${list.length} ${VL[v].toLowerCase()}`;
+  const order = ["supported_human", "limited_human", "contradicted", "animal_only", "in_vitro_only", "review_only", "no_primary_source"];
+  const parts = order.filter(v => by[v]).map(v => esc(part(v, by[v])));
+  const one = cs.filter(c => c.survives_leave_one_lab_out === false).length;
+  el.innerHTML = lead + `${cs.length} of ${D.cells.length} claims shown: ${parts.join("; ")}.` +
+    (one ? ` ${one} ${one > 1 ? "rest" : "rests"} on one lab (⚑): dropping that lab weakens the verdict.` : "") + "</span>";
+}
+
+const VCOL = { supported_human: "var(--v-sup)", limited_human: "var(--edge-lim)", animal_only: "var(--edge-ani)", in_vitro_only: "var(--muted)",
+               review_only: "var(--rule)", no_primary_source: "var(--muted)", contradicted: "var(--con)" };
+
+function graph() {
+  const box = $("graphBox");
+  const peps = D.peptides, cls = D.claims;
+  const W = 700, top = 34, rowP = 84, rowC = 62;
+  const H = Math.max(peps.length * rowP, cls.length * rowC) + top + 10;
+  const yP = i => top + (i + 0.5) * (H - top - 10) / peps.length;
+  const yC = i => top + (i + 0.5) * (H - top - 10) / cls.length;
+  const xL = 164, xR = 470;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Peptide to claim graph">` +
+    `<text class="lbl-muted" x="88" y="18" text-anchor="middle">PEPTIDES (${peps.length})</text>` +
+    `<text class="lbl-muted" x="579" y="18" text-anchor="middle">CLAIM TYPES (${cls.length})</text>`;
+  let pills = "";
+  peps.forEach((p, i) => cls.forEach((cl, j) => {
+    const c = cellOf(p.id, cl.id);
+    if (!c) return;
+    const v = shown(c), y1 = yP(i), y2 = yC(j), on = picked(p.id, cl.id);
+    const w = v === "no_primary_source" ? 1.5 : 2 + Math.min(c.n_supporting || 0, 12) * 0.35;
+    const dash = v === "no_primary_source" ? ` stroke-dasharray="5 4"` : "";
+    s += `<path class="gedge${matches(c) ? "" : " dim"}" data-p="${esc(p.id)}" data-c="${esc(cl.id)}" d="M ${xL} ${y1} C ${xL + 146} ${y1}, ${xR - 150} ${y2}, ${xR} ${y2}"` +
+         ` stroke="${on ? "var(--text)" : VCOL[v]}" stroke-width="${on ? w + 1.5 : w}"${dash} opacity="${on ? 1 : .8}">` +
+         `<title>${esc(p.name)} × ${esc(cl.label)}: ${esc(VL[v])} · ${esc(cellCount(c))}${c.survives_leave_one_lab_out === false ? " · rests on one lab" : ""}</title></path>`;
+    if (on) {
+      const t = `${c.n_supporting || 0}p · ${c.n_groups_supporting || 0}L${c.survives_leave_one_lab_out === false ? " · ⚑" : ""}`;
+      const pw = 14 + t.length * 6.6, mx = (xL + xR) / 2, my = (y1 + y2) / 2;
+      pills += `<g class="pill"><rect x="${mx - pw / 2}" y="${my - 11}" width="${pw}" height="22" rx="11"/><text x="${mx}" y="${my + 4}" text-anchor="middle">${esc(t)}</text></g>`;
+    }
+  }));
+  s += pills;
+  const rank = v => D.verdicts.findIndex(x => x.id === v);
+  peps.forEach((p, i) => {
+    const mine = D.cells.filter(c => c.peptide === p.id);
+    const best = mine.map(shown).filter(v => v !== "contradicted").sort((a, b) => rank(b) - rank(a))[0];
+    const sub = p.control ? `${p.control} control` : `${mine.length} claims · ${(VL[best] || DASH).toLowerCase()}`;
+    const sel = SEL && SEL[0] === p.id ? " sel" : "";
+    s += `<g class="gnode${sel}${p.control === "positive" ? " ctl" : ""}${p.control === "negative" ? " neg" : ""}" data-node="${esc(p.id)}">` +
+         `<rect x="12" y="${yP(i) - 26}" width="152" height="52" rx="8"/><text class="t" x="26" y="${yP(i) - 3}">${esc(shortName(p.id))}</text>` +
+         `<text class="s" x="26" y="${yP(i) + 15}">${esc(sub)}</text><title>Filter to ${esc(p.name)}</title></g>`;
+  });
+  cls.forEach((cl, j) => {
+    const sel = SEL && SEL[1] === cl.id ? " sel" : "";
+    s += `<g class="gnode${sel}" data-claim="${esc(cl.id)}"><rect x="${xR}" y="${yC(j) - 22}" width="218" height="44" rx="8"/>` +
+         `<text class="s" style="font-size:12px;fill:var(--text)" x="${xR + 14}" y="${yC(j) + 4}">${esc(cl.label)}</text><title>Filter to ${esc(cl.label)}</title></g>`;
+  });
+  box.innerHTML = s + "</svg>";
+}
+
+function render() { grid(); if (VIEW === "graph") graph(); panel(); summary(); }
+
+function pick(p, c) {
+  SEL = [p, c];
+  if (CMP) { if (!picked(p, c)) PICKS = PICKS.length >= 2 ? [PICKS[1], [p, c]] : [...PICKS, [p, c]]; }
+  else PICKS = [[p, c]];
+  render();
+}
+
+function setQuery(text) { Q = text.trim(); $("q").value = Q; render(); }
+
+function wire() {
+  const g = $("grid");
+  const fromCell = el => { const td = el.closest("td.cell"); if (td) pick(td.dataset.p, td.dataset.c); };
+  g.addEventListener("click", e => fromCell(e.target));
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fromCell(e.target); } });
+  $("graphBox").addEventListener("click", e => {
+    const edge = e.target.closest(".gedge");
+    if (edge) return pick(edge.dataset.p, edge.dataset.c);
+    const node = e.target.closest(".gnode");
+    if (node && node.dataset.node) return setQuery(shortName(node.dataset.node));
+    if (node && node.dataset.claim) return setQuery(clabel(node.dataset.claim));
+  });
+  const set = m => { MODE = m; $("fAll").setAttribute("aria-pressed", m === "all"); $("fLolo").setAttribute("aria-pressed", m === "lolo"); render(); };
+  $("fAll").onclick = () => set("all");
+  $("fLolo").onclick = () => set("lolo");
+  $("qForm").addEventListener("submit", e => { e.preventDefault(); setQuery($("q").value); });
+  $("q").addEventListener("input", e => { if (!e.target.value) setQuery(""); });
+  $("q").addEventListener("keydown", e => { if (e.key === "Escape") setQuery(""); });
+  $("chips").addEventListener("click", e => {
+    const b = e.target.closest(".qchip"); if (!b) return;
+    const k = b.dataset.chip;
+    if (k === "reset") { CHIP = ""; Q = ""; $("q").value = ""; MODE = "all"; $("fAll").setAttribute("aria-pressed", true); $("fLolo").setAttribute("aria-pressed", false); }
+    else CHIP = CHIP === k ? "" : k;
+    document.querySelectorAll(".qchip").forEach(x => x.setAttribute("aria-pressed", x.dataset.chip === CHIP));
+    render();
+  });
+  $("cmpBtn").onclick = () => {
+    CMP = !CMP; $("cmpBtn").setAttribute("aria-pressed", CMP);
+    if (CMP && PICKS.length === 1) {  // start by pairing the current cell with the positive control's best-supported cell
+      const ref = D.cells.filter(c => (D.peptides.find(p => p.id === c.peptide) || {}).control === "positive" && !picked(c.peptide, c.claim_id))
+        .sort((a, b) => (b.n_supporting || 0) - (a.n_supporting || 0))[0];
+      if (ref) PICKS = [PICKS[0], [ref.peptide, ref.claim_id]];
+    }
+    if (!CMP) PICKS = SEL ? [SEL] : [];
+    render();
+  };
+  const view = v => {
+    VIEW = v; $("matrixView").hidden = v !== "matrix"; $("graphView").hidden = v !== "graph";
+    $("tabMatrix").setAttribute("aria-selected", v === "matrix"); $("tabGraph").setAttribute("aria-selected", v === "graph");
+    $("viewTitle").textContent = v === "matrix" ? "Claim × peptide map" : "Peptide → claim graph";
+    render();
+  };
+  $("tabMatrix").onclick = () => view("matrix");
+  $("tabGraph").onclick = () => view("graph");
+}
+
+// ---- Evidence graph ----
+const LEVEL_ORDER = ["in_vitro", "animal", "human_case", "human_observational", "human_trial", "human_rct", "review"];
+const lvClass = f => f.stance === "contradicts" ? "lv-con" : String(f.level).startsWith("human") ? "lv-human"
+  : f.level === "animal" ? "lv-animal" : f.level === "in_vitro" ? "lv-cells" : "lv-review";
+const verified = () => D.findings.filter(f => f.counts === true && (EGP === "all" || f.peptide === EGP));
+const pname = id => (D.peptides.find(p => p.id === id) || {}).name || id;
+const clabel = id => (D.claims.find(c => c.id === id) || {}).label || id;
+let EGP = "all";
+
+function egPick() {
+  const opts = [["all", "All peptides"], ...D.peptides.filter(p => D.findings.some(f => f.peptide === p.id)).map(p => [p.id, p.name])];
+  const el = document.getElementById("egPick");
+  el.innerHTML = "<span>Peptide:</span>" + opts.map(([id, n]) => `<button data-p="${esc(id)}" aria-pressed="${id === EGP}">${esc(n)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; EGP = b.dataset.p; evidenceGraph(); };
+}
+
+function egLevels() {
+  const peps = D.peptides.filter(p => EGP === "all" || p.id === EGP);
+  const fs = verified();
+  const max = Math.max(1, ...peps.flatMap(p => LEVEL_ORDER.map(l => fs.filter(f => f.peptide === p.id && f.level === l).length)));
+  const SH = [["var(--v-rev)", "var(--v-rev-fg)"], ["var(--v-vit)", "var(--v-vit-fg)"], ["var(--v-ani)", "var(--v-ani-fg)"],
+              ["var(--v-lim)", "var(--v-lim-fg)"], ["var(--v-sup)", "var(--v-sup-fg)"]];
+  const step = n => Math.min(4, Math.floor(4 * n / max));
+  const shade = n => n === 0 ? "transparent" : SH[step(n)][0];
+  let h = `<table class="grid"><thead><tr><th></th>${LEVEL_ORDER.map(l => `<th>${esc(D.levels[l] || l)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const p of peps) {
+    h += `<tr><th class="row">${esc(p.name)}</th>`;
+    for (const l of LEVEL_ORDER) {
+      const here = fs.filter(f => f.peptide === p.id && f.level === l);
+      const con = here.filter(f => f.stance === "contradicts").length;
+      const n = here.length;
+      h += `<td class="cell" style="cursor:default;height:40px;background:${shade(n)};${n ? "color:" + SH[step(n)][1] : "border:1px dashed var(--rule)"}">` +
+           `<span class="v">${n || ""}</span>${con ? `<span class="n">${con} against</span>` : ""}</td>`;
+    }
+    h += "</tr>";
+  }
+  document.getElementById("egLevels").innerHTML = h + `</tbody></table><p class="muted" style="margin:6px 4px 0;font-size:12px">Verified findings per evidence level. Empty dashed cells mean no verified finding at that level.</p>`;
+}
+
+function egNet() {
+  const fs = verified().filter(f => f.group);
+  const wrap = document.getElementById("egNet");
+  if (!fs.length) { wrap.innerHTML = "<p class='muted'>No verified findings with a research group.</p>"; return; }
+  const key = f => f.peptide + "|" + f.claim_id;
+  const claims = [...new Set(fs.map(key))];
+  const gkey = f => f.peptide + "|" + f.group;
+  const groups = [...new Set(fs.map(gkey))]
+    .map(k => { const [p, g] = k.split("|"); const row = D.groups.find(x => x.peptide === p && x.group === g) || {};
+                return { k, p, g, label: row.label || g, n: row.n_papers || 1, aff: row.affiliation || "", deg: fs.filter(f => gkey(f) === k).length }; })
+    .sort((a, b) => a.p.localeCompare(b.p) || b.deg - a.deg);
+  const rowH = 26, W = 900, H = Math.max(claims.length, groups.length) * rowH + 40, xL = 230, xR = 640;
+  const yC = Object.fromEntries(claims.map((k, i) => [k, 24 + i * (H - 40) / Math.max(1, claims.length)]));
+  const yG = Object.fromEntries(groups.map((g, i) => [g.k, 24 + i * (H - 40) / Math.max(1, groups.length)]));
+  const maxN = Math.max(...groups.map(g => g.n));
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Verified findings linking claims to research groups">`;
+  s += `<text class="lbl-muted" x="${xL}" y="12" text-anchor="end">claim</text><text class="lbl-muted" x="${xR}" y="12">research group (papers)</text>`;
+  const pairs = {};
+  for (const f of fs) { const k = key(f) + "~" + gkey(f) + "~" + lvClass(f); pairs[k] = (pairs[k] || 0) + 1; }
+  for (const [k, n] of Object.entries(pairs)) {
+    const [c, g, cls] = k.split("~");
+    s += `<line class="edge ${cls}" x1="${xL + 6}" y1="${yC[c]}" x2="${xR - 8}" y2="${yG[g]}" stroke-width="${1 + 1.5 * n}"><title>${n} finding${n > 1 ? "s" : ""}</title></line>`;
+  }
+  for (const c of claims) {
+    const [p, cl] = c.split("|");
+    s += `<circle class="node-c" cx="${xL}" cy="${yC[c]}" r="5"/><text x="${xL - 10}" y="${yC[c] + 4}" text-anchor="end">${esc(EGP === "all" ? pname(p) + " · " : "")}${esc(clabel(cl))}</text>`;
+  }
+  for (const g of groups) {
+    const r = 4 + 9 * Math.sqrt(g.n / maxN);
+    s += `<circle class="node-g" cx="${xR}" cy="${yG[g.k]}" r="${r}"><title>${esc(g.label)} · ${g.n} papers${g.aff ? "\n" + esc(g.aff) : ""}</title></circle>` +
+         `<text x="${xR + r + 6}" y="${yG[g.k] + 4}">${esc(g.label)} <tspan class="lbl-muted">(${g.n}${EGP === "all" ? " · " + esc(pname(g.p)) : ""})</tspan></text>`;
+  }
+  s += "</svg>";
+  wrap.innerHTML = `<div class="legend" style="margin:0 0 6px"><span class="chip"><i class="sw lv-human"></i>human</span><span class="chip"><i class="sw lv-animal"></i>animal</span>` +
+    `<span class="chip"><i class="sw lv-cells"></i>cells</span><span class="chip"><i class="sw lv-review"></i>review</span><span class="chip"><i class="sw lv-con"></i>contradicts</span></div>` + s;
+}
+
+function egSize() {
+  const fs = verified().filter(f => num(f.subjects_n) && f.subjects_n > 0);
+  const wrap = document.getElementById("egSize");
+  if (!fs.length) { wrap.innerHTML = "<p class='muted'>No verified finding states a subject count.</p>"; return; }
+  const peps = D.peptides.filter(p => fs.some(f => f.peptide === p.id));
+  const W = 900, left = 150, right = 20, rowH = 34, H = peps.length * rowH + 40;
+  const lo = 0, hi = Math.ceil(Math.log10(Math.max(...fs.map(f => f.subjects_n)) + 1));
+  const X = n => left + (W - left - right) * (Math.log10(n) - lo) / Math.max(1, hi - lo);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Subjects per verified finding">`;
+  for (let e = lo; e <= hi; e++) s += `<line class="axis" x1="${X(10 ** e)}" x2="${X(10 ** e)}" y1="4" y2="${H - 24}"/><text class="lbl-muted" x="${X(10 ** e)}" y="${H - 8}" text-anchor="middle">${(10 ** e).toLocaleString()}</text>`;
+  peps.forEach((p, i) => {
+    const y = 20 + i * rowH;
+    s += `<text x="0" y="${y + 4}">${esc(p.name)}</text>`;
+    fs.filter(f => f.peptide === p.id).forEach((f, j) => {
+      s += `<circle class="${lvClass(f)}" cx="${X(f.subjects_n)}" cy="${y + ((j % 3) - 1) * 6}" r="5" fill-opacity=".75"><title>n=${f.subjects_n} · ${esc(f.species_raw || f.species)} · ${esc(clabel(f.claim_id))} · PMID ${esc(f.pmid)}</title></circle>`;
+    });
+  });
+  wrap.innerHTML = s + "</svg>";
+}
+
+function egTable() {
+  const fs = verified().sort((a, b) => a.peptide.localeCompare(b.peptide) || LEVEL_ORDER.indexOf(b.level) - LEVEL_ORDER.indexOf(a.level));
+  const t = document.getElementById("egTbl");
+  if (!fs.length) { t.innerHTML = "<tr><td class='muted'>No verified findings.</td></tr>"; return; }
+  t.innerHTML = `<thead><tr><th>Peptide</th><th>Claim</th><th>Level</th><th>Species</th><th class="num">n</th><th>Dose</th><th class="num">HED, 70 kg (µg)</th><th>Route</th><th>Group</th><th>Paper</th></tr></thead><tbody>` +
+    fs.map(f => `<tr><td>${esc(pname(f.peptide))}</td><td>${esc(clabel(f.claim_id))}${f.stance === "contradicts" ? ` <span class="tag con">against</span>` : ""}</td>
+      <td>${esc(D.levels[f.level] || f.level)}</td><td>${esc(f.species_raw || f.species || DASH)}</td>
+      <td class="num">${fmt(f.subjects_n)}</td><td>${esc(f.dose || DASH)}</td><td class="num">${fmt(f.hed_mcg)}</td>
+      <td>${esc(f.route || DASH)}</td><td>${esc(f.group_label || f.group || DASH)}</td>
+      <td><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.pmid)}</a> · ${esc(f.year || "")}</td></tr>`).join("") + "</tbody>";
+}
+
+function evidenceGraph() { egPick(); egLevels(); egNet(); egSize(); egTable(); }
+
+lede(); legend(); safetyTable(); labChart(); evidenceGraph(); wire();
+const first = D.cells.find(c => c.survives_leave_one_lab_out === false) || D.cells.find(c => c.n_supporting) || D.cells[0];
+if (first) pick(first.peptide, first.claim_id); else render();
+</script>
+</body>
+</html>

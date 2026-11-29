@@ -16,30 +16,12 @@ NEBIUS_BASE_URL = "https://api.tokenfactory.nebius.com/v1"
 # round may hit (Tavily include_domains, strict). A source's actual trust tier is assigned in code from its type and
 # its identifier check (sources.assign_tier): a journal page is tier 2 only if its PMID/DOI resolves to the same title.
 # Subdomains match the longest listed domain (meetings.asco.org -> group 3, asco.org -> group 1).
-# nccn.org is deliberately absent: NCCN's terms prohibit automated access. The user supplies the guideline version.
-TIER_DOMAINS: dict[int, tuple[str, ...]] = {
-    1: (  # regulators, registries, guideline publishers
-        "fda.gov", "ema.europa.eu", "clinicaltrials.gov", "cancer.gov", "esmo.org", "asco.org",
-    ),
-    2: (  # journals and PubMed / PubMed Central
-        "nejm.org", "thelancet.com", "jamanetwork.com", "ascopubs.org", "annalsofoncology.org",
-        "aacrjournals.org", "nature.com", "ncbi.nlm.nih.gov", "pubmed.ncbi.nlm.nih.gov",
-    ),
-    3: (  # conference abstract hosts
-        "meetings.asco.org", "oncologypro.esmo.org", "aacr.org",
-    ),
-    4: (  # oncology news and company press releases (leads only)
-        "ascopost.com", "onclive.com", "targetedonc.com", "cancernetwork.com",
-        "prnewswire.com", "businesswire.com", "globenewswire.com",
-    ),
-}
-BLOCKED_DOMAINS = ("nccn.org",)  # never searched or fetched
-TIER_LABELS = {
-    1: "Tier 1 · regulatory / registry / guideline",
-    2: "Tier 2 · peer-reviewed journal (identifier confirmed)",
-    3: "Tier 3 · conference abstract (preliminary)",
-    4: "Tier 4 · press release / news (lower trust)",
-}
+# The lists live in a domain pack (research_agent/domains); the biotech pack (oncology + peptides) is the default.
+from .domains.biotech import BIOTECH as DOMAIN_PACK  # noqa: E402
+
+TIER_DOMAINS: dict[int, tuple[str, ...]] = DOMAIN_PACK.tier_domains
+BLOCKED_DOMAINS = DOMAIN_PACK.blocked_domains  # never searched or fetched
+TIER_LABELS = DOMAIN_PACK.tier_labels
 
 
 def load_dotenv(path: str | Path = ".env") -> None:

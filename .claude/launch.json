@@ -4,8 +4,14 @@
     {
       "name": "streamlit",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "streamlit", "run", "app/streamlit_app.py", "--server.headless", "true", "--server.port", "8501"],
+      "runtimeArgs": ["run", "python", "-m", "streamlit", "run", "app/streamlit_app.py", "--server.headless", "true", "--server.port", "8501"],
       "port": 8501
+    },
+    {
+      "name": "streamlit-alt",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "-m", "streamlit", "run", "app/streamlit_app.py", "--server.headless", "true", "--server.port", "8502"],
+      "port": 8502
     }
   ]
 }

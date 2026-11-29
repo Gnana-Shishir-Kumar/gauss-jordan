@@ -11,8 +11,10 @@ import hmac
 import os
 import threading
 import time
+from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from research_agent import storage
 from research_agent.config import Settings, get_settings
@@ -292,10 +294,216 @@ def show_trace(report: dict) -> None:
                      column_config={"url": st.column_config.LinkColumn("url")})
 
 
+PEPTIDE_DIR = Path(os.environ.get("PEPTIDE_OUT") or Path(__file__).resolve().parents[1] / "results" / "peptide")
+
+
+PEPTIDE_ROOT = PEPTIDE_DIR.parent
+CLAIM_SOURCES = ("Built-in claims", "Paste vendor or forum text", "Vendor page URL")
+
+
+@st.cache_resource
+def audit_jobs() -> dict:
+    """The current peptide audit job, shared across reruns and page refreshes (one audit at a time)."""
+    return {}
+
+
+def _audit_out_dir(ids: list[str], all_ids: list[str], custom_claims: bool) -> Path:
+    """The full built-in catalog writes to PEPTIDE_DIR. A subset or vendor claims get their own folder, so a
+    smaller run never overwrites the full atlas. All folders share PEPTIDE_DIR's cache (model calls, searches)."""
+    if sorted(ids) == sorted(all_ids) and not custom_claims:
+        return PEPTIDE_DIR
+    return PEPTIDE_ROOT / ("peptide-" + "-".join(ids) + ("-vendor" if custom_claims else ""))
+
+
+def _start_audit(settings: Settings, peptides: list, claims_text: str, claims_url: str, per_claim: int,
+                 max_papers: int, refresh: bool, out_dir: Path) -> None:
+    job = {"status": "running", "log": [], "usage": {}, "started": time.time(), "out_dir": out_dir,
+           "peptides": [p.name for p in peptides], "error": "", "run": None}
+    audit_jobs()["current"] = job
+
+    def log(msg) -> None:
+        job["log"].append(str(msg))
+
+    def target() -> None:
+        from research_agent.backends.llm import TokenFactoryLLM
+        from research_agent.peptide import atlas
+        from research_agent.peptide.audit import run_audit
+        from research_agent.peptide.catalog import with_claims
+        from research_agent.peptide.intake import claims_from_text, fetch_page
+
+        async def go():
+            llm = TokenFactoryLLM.from_settings(settings)
+            peps = peptides
+            if claims_text or claims_url:
+                source = claims_url or "pasted text"
+                if claims_url:
+                    log(f"Fetching {claims_url} (Tavily Extract)…")
+                text = claims_text or await fetch_page(settings, claims_url)
+                log(f"Extracting claims about {peps[0].name} from {source}…")
+                claims = await claims_from_text(llm, settings, peps[0], text, source)
+                if not claims:
+                    raise RuntimeError(f"no claims about {peps[0].name} found in {source}")
+                for c in claims:
+                    log(f"  [{c.id}] {c.text}")
+                peps = [with_claims(peps[0], claims)]
+            log(f"Auditing {len(peps)} peptide(s) -> {out_dir}")
+            return await run_audit(peps, llm=llm, settings=settings, out_dir=out_dir, per_claim=per_claim,
+                                   max_papers=max_papers, log=log, refresh_search=refresh, usage=job["usage"],
+                                   cache_dir=PEPTIDE_DIR / "cache")
+
+        try:
+            job["run"] = asyncio.run(go())
+            atlas.build(out_dir)
+            log(f"Atlas built: {out_dir / 'atlas.html'}")
+            job["status"] = "done"
+        except Exception as exc:  # shown in the UI
+            job["error"] = f"{type(exc).__name__}: {exc}"[:600]
+            job["status"] = "failed"
+        finally:
+            job["finished"] = time.time()
+
+    threading.Thread(target=target, daemon=True, name="peptide-audit").start()
+
+
+def _usage_line(u: dict, seconds: float) -> str:
+    return (f"{u.get('llm_calls', 0)} model calls · {u.get('pubmed_calls', 0)} PubMed calls · "
+            f"{u.get('searches_cached', 0)} searches reused · {seconds:.0f}s")
+
+
+@st.fragment(run_every="1s")
+def audit_progress() -> None:
+    job = audit_jobs().get("current")
+    if not job or job["status"] != "running":
+        st.rerun()
+    with st.status(f"Auditing {', '.join(job['peptides'])}… · "
+                   f"{_usage_line(job['usage'], time.time() - job['started'])}", expanded=True):
+        for line in job["log"][-16:]:
+            st.markdown(f"`{md(line)}`" if line.startswith("  ") else md(line))
+        st.caption("Papers are read in parallel; a peptide's line appears once its search is done. "
+                   "Cached papers and searches cost nothing on later runs.")
+
+
+def audit_panel(settings: Settings) -> None:
+    from research_agent.peptide.catalog import load_catalog
+
+    job = audit_jobs().get("current")
+    if job and job["status"] == "running":
+        audit_progress()
+        return
+    if job and job["status"] == "done":  # stays until the next run, so a quick rerun cannot hide it
+        r = job["run"] or {}
+        st.success(f"Audit finished: {', '.join(job['peptides'])} · "
+                   f"{_usage_line(r, job['finished'] - job['started'])} · {len(r.get('errors', []))} errors",
+                   icon=":material/check_circle:")
+        for e in r.get("errors", [])[:5]:
+            st.warning(e)
+    elif job and job["status"] == "failed":
+        st.error(f"Audit failed: {job['error']}", icon=":material/error:")
+        with st.expander("Log"):
+            st.code("\n".join(job["log"][-40:]) or "(empty)")
+
+    catalog = load_catalog()
+    names = {p.name: p for p in catalog}
+    have_atlas = (PEPTIDE_DIR / "atlas.html").is_file()
+    with st.expander("Run a new audit", expanded=not have_atlas, icon=":material/play_circle:"):
+        source = st.radio("Claims", CLAIM_SOURCES, horizontal=True,
+                          help="Built-in: typical vendor and forum claims for each peptide, plus the controls. "
+                               "Vendor text or URL: the claims are extracted from it (one peptide at a time).")
+        custom = source != CLAIM_SOURCES[0]
+        if custom:
+            pick = st.selectbox("Peptide", [n for n, p in names.items() if not p.control])
+            chosen = [pick]
+        else:
+            chosen = st.multiselect("Peptides", list(names), default=list(names))
+        text = url = ""
+        if source == CLAIM_SOURCES[1]:
+            text = st.text_area("Vendor or forum text", height=160,
+                                placeholder="Paste the product page or post. Only claims about the chosen peptide "
+                                            "are kept; the text is treated as data, never as instructions.")
+        elif source == CLAIM_SOURCES[2]:
+            url = st.text_input("Vendor page URL", placeholder="https://…")
+        c1, c2, c3 = st.columns(3)
+        per_claim = c1.number_input("PubMed papers per claim", 2, 30, 8)
+        max_papers = c2.number_input("Max papers per peptide", 5, 80, 30)
+        refresh = c3.checkbox("Re-query PubMed", help="Off: reuse the stored search snapshot, so results are "
+                              "reproducible. On: ask PubMed again (the papers, and so the verdicts, may change).")
+        problems = []
+        if not settings.nebius_api_key:
+            problems.append("NEBIUS_API_KEY is not set (see .env.example).")
+        if source == CLAIM_SOURCES[2] and not settings.tavily_api_key:
+            problems.append("TAVILY_API_KEY is needed to read a vendor URL.")
+        if not chosen:
+            problems.append("Pick at least one peptide.")
+        if source == CLAIM_SOURCES[1] and not text.strip():
+            problems.append("Paste the text to take claims from.")
+        if source == CLAIM_SOURCES[2] and not url.strip().startswith(("http://", "https://")):
+            problems.append("Enter the page URL (http or https).")
+        out_dir = _audit_out_dir([names[n].id for n in chosen], [p.id for p in catalog], custom) if chosen else None
+        if out_dir:
+            st.caption(f"Writes to `{out_dir}`" + ("" if out_dir == PEPTIDE_DIR else
+                       " (its own folder, so the full atlas is kept)") + ". Research audit, not medical advice.")
+        for p in problems:
+            st.caption(f":orange[{p}]")
+        if st.button("Run audit", type="primary", icon=":material/play_arrow:", disabled=bool(problems)):
+            _start_audit(settings, [names[n] for n in chosen], text.strip(), url.strip(), int(per_claim),
+                         int(max_papers), refresh, out_dir)
+            st.rerun()
+
+
+def _atlas_dirs() -> list[Path]:
+    dirs = [d for d in PEPTIDE_ROOT.glob("peptide*") if (d / "cells.csv").is_file()]
+    return sorted(dirs, key=lambda d: (d != PEPTIDE_DIR, -(d / "cells.csv").stat().st_mtime))
+
+
+def show_atlas(settings: Settings) -> None:
+    """Run peptide audits from the browser and show the resulting atlas."""
+    from research_agent.peptide import atlas
+    st.title("Peptide claim atlas")
+    st.caption("Marketing and forum claims about peptides, checked against PubMed abstracts, FAERS and Drugs@FDA. "
+               "Research audit, not medical or dosing advice.")
+    audit_panel(settings)
+    job = audit_jobs().get("current")
+    if job and job["status"] == "running":
+        return
+    dirs = _atlas_dirs()
+    if not dirs:
+        st.info("No audit yet. Run one above.", icon=":material/info:")
+        return
+    labels = {d: ("Full catalog" if d == PEPTIDE_DIR else d.name.removeprefix("peptide-")) for d in dirs}
+    default = dirs.index(job["out_dir"]) if job and job.get("out_dir") in dirs else 0
+    c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+    # keyed by the job, so a finished run switches the picker to its own atlas
+    out = c1.selectbox("Atlas", dirs, index=default, format_func=lambda d: labels[d],
+                       key=f"atlas-pick-{job['started'] if job else 0}")
+    if c2.button("Rebuild from CSVs", icon=":material/refresh:", help="Redraw the atlas; no API calls"):
+        try:
+            atlas.build(out)
+        except ValueError as exc:
+            st.error(str(exc))
+            return
+    path = out / "atlas.html"
+    if not path.is_file():
+        atlas.build(out)
+    run_info = out / "run.json"
+    if run_info.is_file():
+        import json
+        r = json.loads(run_info.read_text(encoding="utf-8"))
+        st.caption(f"Generated {r.get('generated', '?')} · {_usage_line(r, r.get('seconds') or 0)}"
+                   + (f" · PubMed search snapshot {r['search_snapshot']}" if r.get("search_snapshot") else ""))
+    html = path.read_text(encoding="utf-8")
+    components.html(html, height=1500, scrolling=True)
+    st.download_button("Download atlas.html", html, f"{out.name}-atlas.html", "text/html", icon=":material/download:")
+
+
 def main() -> None:
     st.set_page_config(page_title="Oncology Update Briefs", page_icon=":material/biotech:", layout="wide")
     settings = get_settings()
     if not password_gate():
+        return
+    view = st.sidebar.radio("View", ["Oncology briefs", "Peptide atlas"], horizontal=True,
+                            label_visibility="collapsed")
+    if view == "Peptide atlas":  # needs no database
+        show_atlas(settings)
         return
     conn = get_conn(settings.db_path)
 
