@@ -42,12 +42,15 @@ def md(text) -> str:
     return str(text or "").replace("$", "\\$")
 
 
+APP_NAME = "Gauss-Jordan Agent"
+
+
 def password_gate() -> bool:
     """If APP_PASSWORD is set (required in the container), ask for it once per browser session."""
     expected = os.environ.get("APP_PASSWORD", "")
     if not expected or st.session_state.get("authed"):
         return True
-    st.title("Oncology Update Briefs")
+    st.title(APP_NAME)
     st.caption(USE_LIMITS)
     with st.form("login"):
         given = st.text_input("Password", type="password")
@@ -496,10 +499,11 @@ def show_atlas(settings: Settings) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Oncology Update Briefs", page_icon=":material/biotech:", layout="wide")
+    st.set_page_config(page_title=APP_NAME, page_icon=":material/biotech:", layout="wide")
     settings = get_settings()
     if not password_gate():
         return
+    st.sidebar.markdown(f"## {APP_NAME}")
     view = st.sidebar.radio("View", ["Oncology briefs", "Peptide atlas"], horizontal=True,
                             label_visibility="collapsed")
     if view == "Peptide atlas":  # needs no database
@@ -508,7 +512,7 @@ def main() -> None:
     conn = get_conn(settings.db_path)
 
     with st.sidebar:
-        st.markdown("### Oncology Update Briefs")
+        st.markdown("### Oncology briefs")
         st.caption("Nebius Token Factory + Tavily")
         st.markdown(f"Strong: `{settings.models.strong}`  \nFast: `{settings.models.fast}`  \n"
                     f"Prompt version: `{PROMPT_VERSION}`")

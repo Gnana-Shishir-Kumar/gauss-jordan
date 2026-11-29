@@ -1,0 +1,38 @@
+{
+  "ours": {
+    "accuracy": 0.75,
+    "macro_f1": 0.678,
+    "control_accuracy": 0.75,
+    "majority_baseline": {
+      "always_answers": "rct_supported",
+      "macro_f1": 0.067,
+      "accuracy": 0.25
+    },
+    "cited_total": 18,
+    "confusion": {
+      "contradicted -> no_evidence_found": 1,
+      "animal_only -> no_evidence_found": 1,
+      "no_evidence_found -> animal_only": 1
+    }
+  },
+  "baseline": {
+    "accuracy": 0.333,
+    "macro_f1": 0.162,
+    "control_accuracy": 0.75,
+    "majority_baseline": {
+      "always_answers": "rct_supported",
+      "macro_f1": 0.067,
+      "accuracy": 0.25
+    },
+    "cited_total": 34,
+    "confusion": {
+      "contradicted -> human_uncontrolled": 1,
+      "animal_only -> human_uncontrolled": 3,
+      "human_uncontrolled -> rct_supported": 1,
+      "no_evidence_found -> human_uncontrolled": 1,
+      "not_a_factual_claim -> human_uncontrolled": 1,
+      "no_evidence_found -> rct_supported": 1
+    }
+  },
+  "gold_unconfirmed": true
+}

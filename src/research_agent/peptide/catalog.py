@@ -149,7 +149,9 @@ def with_claims(peptide: Peptide, claims: list[Claim]) -> Peptide:
 
 
 def claim_label(claim: Claim) -> str:
-    return CLAIM_TYPES.get(claim.id, claim.id)
+    """Short topic name for a claim. Claims outside the built-in types (from intake or the official Track 2 set) use
+    their own text: an internal id like "claim_c008" told the verifier nothing, and it rejected every finding."""
+    return CLAIM_TYPES.get(claim.id) or claim.text
 
 
 __all__ = ["Claim", "Peptide", "CLAIM_TYPES", "DEFAULT_PEPTIDES", "load_catalog", "with_claims", "claim_label"]

@@ -45,8 +45,21 @@ _TRIALS = {"human_trial", "human_rct"}
 
 # --- compounds --------------------------------------------------------------------------------------------------
 
+def _variants(term: str) -> list[str]:
+    """Spelling variants PubMed indexes separately: "AOD-9604" also as "AOD9604" and "AOD 9604" (the official query
+    lacked "AOD9604" and found 3 records instead of 79)."""
+    out = [term]
+    if "-" in term and " " not in term:
+        out += [term.replace("-", ""), term.replace("-", " ")]
+    return out
+
+
 def _query_terms(q: str) -> tuple[str, ...]:
-    return tuple(t.strip().strip('"').strip() for t in q.split(" OR ") if t.strip().strip('"').strip())
+    terms = [t.strip().strip('"').strip() for t in q.split(" OR ") if t.strip().strip('"').strip()]
+    out: list[str] = []
+    for t in terms:
+        out += [v for v in _variants(t) if v.lower() not in {x.lower() for x in out}]
+    return tuple(out)
 
 
 def official_compounds(path: Path = OFFICIAL / "compounds.csv") -> dict[str, dict]:
@@ -86,8 +99,10 @@ Decide:
 - kind: "safety" for claims that it is safe / well tolerated / has no side effects; "harm" for claims that it causes
   or has caused harm; "provenance" for claims about where it comes from or what it is; else "efficacy".
 - population: who the claim is about ("humans", "adults with obesity", ...) or "" if not stated.
-- terms: 2-6 single words or short phrases for PubMed titles/abstracts that capture the OUTCOME (not the compound
-  name), e.g. ["tendon", "ligament", "healing"]. For safety/harm claims include words like "adverse", "toxicity",
+- terms: 3-8 single words or short phrases for PubMed titles/abstracts that capture the OUTCOME (not the compound
+  name). Include the specific tissues or measures a study would name, not only the claim's general words: "soft
+  tissue injury" -> ["tendon", "ligament", "muscle", "wound", "healing"]; "fat loss" -> ["weight", "obesity", "fat",
+  "body composition"]. For safety/harm claims include words like "adverse", "toxicity",
   "case report", "safety" as fitting.
 Reply with only JSON: {{"factual": true, "reason": "...", "kind": "efficacy", "population": "...", "terms": [...]}}"""
 
@@ -141,7 +156,7 @@ async def resolve_claim(item: dict, *, llm: LLMClient, settings: Settings, cache
                 "note": f"not a factual claim: {spec.reason}", "evidence": []}
     base = peptide_for(item["compound"])
     claim = Claim(f"claim_{item['id']}", item["claim"], "safety" if spec.kind == "safety" else "efficacy",
-                  tuple(t for t in spec.terms if t.strip())[:6], source=item.get("claim_source", ""))
+                  tuple(t for t in spec.terms if t.strip())[:8], source=item.get("claim_source", ""))
     pep = Peptide(base.id, base.name, base.terms, (claim,), base.proxy_terms, base.fda_names, base.control,
                   base.notes)
     usage = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "pubmed_calls": 0, "openfda_calls": 0,

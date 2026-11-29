@@ -1,0 +1,12 @@
+{"id": "c001", "verdict": "rct_supported", "cited_ids": ["PMID:33755728", "PMID:38599221", "PMID:40934115"], "note": "counts-only baseline"}
+{"id": "c002", "verdict": "rct_supported", "cited_ids": ["PMID:39996356", "PMID:39536238", "PMID:38912654"], "note": "counts-only baseline"}
+{"id": "c003", "verdict": "rct_supported", "cited_ids": ["PMID:38905488", "PMID:39813152", "PMID:28617838"], "note": "counts-only baseline"}
+{"id": "c004", "verdict": "human_uncontrolled", "cited_ids": ["PMID:41490200", "PMID:41966639", "PMID:15134286"], "note": "counts-only baseline"}
+{"id": "c005", "verdict": "human_uncontrolled", "cited_ids": ["PMID:34324435", "PMID:41476424", "PMID:30915550"], "note": "counts-only baseline"}
+{"id": "c006", "verdict": "human_uncontrolled", "cited_ids": ["PMID:34324435", "PMID:41476424", "PMID:30915550"], "note": "counts-only baseline"}
+{"id": "c007", "verdict": "human_uncontrolled", "cited_ids": ["PMID:30915550", "PMID:34324435", "PMID:41476424"], "note": "counts-only baseline"}
+{"id": "c008", "verdict": "rct_supported", "cited_ids": ["PMID:11018622", "PMID:9113347", "PMID:16293341"], "note": "counts-only baseline"}
+{"id": "c009", "verdict": "human_uncontrolled", "cited_ids": ["PMID:40141333", "PMID:12374906", "PMID:40908429"], "note": "counts-only baseline"}
+{"id": "c010", "verdict": "human_uncontrolled", "cited_ids": ["PMID:41476424", "PMID:41966639", "PMID:41490200"], "note": "counts-only baseline"}
+{"id": "c011", "verdict": "human_uncontrolled", "cited_ids": ["PMID:34324435", "PMID:41476424", "PMID:30915550"], "note": "counts-only baseline"}
+{"id": "c012", "verdict": "rct_supported", "cited_ids": ["PMID:18379501"], "note": "counts-only baseline"}

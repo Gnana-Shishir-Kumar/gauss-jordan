@@ -628,7 +628,7 @@ def test_track2_compounds_and_scoring():
     comps = track2.official_compounds()
     assert len(comps) == 24 and comps["aod-9604"]["status_hypothesis"] == "failed"
     aod = track2.peptide_for("AOD-9604", comps)
-    assert aod.terms == ("AOD-9604", "AOD 9604", "hGH fragment 176-191") and aod.fda_names == ("AOD-9604",)
+    assert aod.terms == ("AOD-9604", "AOD9604", "AOD 9604", "hGH fragment 176-191") and aod.fda_names == ("AOD-9604",)
     tb = track2.peptide_for("TB-500", comps)
     assert "thymosin beta-4" not in [t.lower() for t in tb.terms] and tb.proxy_terms  # ours keeps the proxy apart
     gold = track2.load_jsonl(track2.OFFICIAL / "claims.jsonl")
@@ -651,3 +651,9 @@ def test_track2_not_factual_short_circuits(tmp_path):
                                          llm=llm, settings=Settings(), cache=Cache(tmp_path), pubmed=pm, fda=fda))
     assert r["verdict"] == "not_a_factual_claim" and r["cited_ids"] == [] and llm.calls == 1
     assert not pm.http.calls  # no search spent on a claim no document can settle
+
+
+def test_claim_label_uses_text_for_adhoc_claims():
+    from research_agent.peptide.catalog import claim_label
+    assert claim_label(Claim("tendon", "x")) == "Tendon / ligament healing"
+    assert claim_label(Claim("claim_c008", "Melanotan II has caused harm.")) == "Melanotan II has caused harm."
