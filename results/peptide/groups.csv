@@ -42,7 +42,7 @@ G8,Wang F et al.,2,"Yunnan Botanee Bio-Technology Group Co., Ltd, Kunming, Yunna
 G2,Malik A et al.,2,"Department of Chemistry, Dyal Singh College, University of Delhi, New Delhi 110001, India.",31815212 35341370,ghk-cu
 G14,Hou G et al.,1,National Center for Respiratory Medicine; State Key Laboratory of Respiratory Health and Multimorbidity; National Clinical Research Center for Respiratory Disea,38879894,ghk-cu
 G10,Kaneko T et al.,1,"Dr. Tanaka is with Clinica Tanaka Plastic, Reconstructive Surgery and Anti-aging Center in Matsumoto, Nagano, Japan, and the AGA Skin Clinic in Tokyo, Japan.",30057663,ghk-cu
-G20,Marie PJ et al.,1,"INSERM Unité 349, Cell and Molecular Biology of Bone and Cartilage, Lariboisière Hospital, Paris, France.",8747089,ghk-cu
+G21,Marie PJ et al.,1,"INSERM Unité 349, Cell and Molecular Biology of Bone and Cartilage, Lariboisière Hospital, Paris, France.",8747089,ghk-cu
 G6,Patel MN et al.,2,"Clinical Research, NovoBliss Research Private Limited, Ahmedabad, IND.",39449909 41001334,ghk-cu
 G19,Agrawal DK et al.,1,"Department of Translational Research, College of Osteopathic Medicine of the Pacific, Western University of Health Sciences, Pomona, California 91766 USA.",42787770,ghk-cu
 G15,Kathiravan A et al.,1,"Department of Chemistry, North Eastern Hill University, Shillong, Meghalaya 793 022, India.",40359517,ghk-cu
@@ -50,6 +50,7 @@ G9,Aruldhas MM et al.,1,"Department of Endocrinology, Dr. ALM. PG. Institute of 
 G1,Margolina A et al.,2,"R&D Skin Biology; 4122 Factoria Boulevard SE, Suite Number 200, Bellevue, WA 98006, USA. drlorenpickart@gmail.com.",29986520 26236730,ghk-cu
 G17,Awan TM et al.,1,"Performance Medicine Institute, 3330 N 2nd St Ste 401, Phoenix, AZ, 85012, USA. cmendias@performancemedinst.com.",41966639,ghk-cu
 G16,Weber AE et al.,1,"Keck School of Medicine of USC, Los Angeles, California, USA.",41476424,ghk-cu
+G20,Granicka LH et al.,1,"Department of Biomaterials and Biotechnological Systems, Nalecz Institute of Biocybernetics and Biomedical Engineering, Polish Academy of Sciences, Trojdena 4 S",43083215,ghk-cu
 G7,Dunn JP et al.,1,"Comprehensive Weight Control Center, Division of Endocrinology, Diabetes and Metabolism, Weill Cornell Medicine, New York.",40353578,semaglutide
 G2,Ryan DH et al.,3,"University of Texas Southwestern Medical Center, and Parkland Health and Hospital System, Dallas, Texas, USA.",36945734 37952131 38740993,semaglutide
 G1,Garvey WT et al.,10,"From the Parker Institute, Copenhagen University Hospital at Bispebjerg and Frederiksberg, Copenhagen (H. Bliddal, L.E.K.), and Novo Nordisk, Søborg (T.H.M., A.",39476339 33269530 35015037 35441470 33567185 33755728 40934115 36322838 36216945 34942372,semaglutide
@@ -59,3 +60,18 @@ G8,Frystyk J et al.,1,"Department of Endocrinology, Odense University Hospital, 
 G6,Pratley R et al.,1,"From the University of New South Wales, Sydney (V.P.); the Division of Nephrology, University of Washington School of Medicine, Seattle, and Providence Medical ",38785209,semaglutide
 G5,Brown K et al.,1,"From the National Research Institute, Los Angeles (J.P.F.); the Diabetes Research Centre, University of Leicester, and the National Institute of Health Research",34170647,semaglutide
 G3,Kruse T et al.,1,"Global Research, Novo Nordisk A/S , Novo Nordisk Park, DK-2760 Måløv, Denmark.",26308095,semaglutide
+G24,Joy FU et al.,1,"Department of Pharmacy, Atish Dipankar University of Science and Technology, Dhaka, Bangladesh.",43107182,semaglutide
+G14,Calogero AE et al.,1,"Department of Clinical and Experimental Medicine, University of Catania, 95124 Catania, Italy.",43089250,semaglutide
+G19,Jishu JA et al.,1,"Ochsner Clinic Foundation, New Orleans, Louisiana, USA.",43098745,semaglutide
+G23,Su PH et al.,1,"Division of Genetics and Endocrinology, Department of Pediatrics, Chung Shan Medical University Hospital, Taichung, Taiwan.",43106982,semaglutide
+G22,da Costa MGS et al.,1,"Institute of Pharmaceutical Sciences, Federal University of Rio de Janeiro, Avenida Aluízio da Silva Gomes 50, Granja dos Cavaleiros, Macaé, Rio de Janeiro, 279",43106420,semaglutide
+G20,Colivicchi F et al.,1,"Clinical and Rehabilitation Cardiology Unit, San Filippo Neri Hospital, 00135 Rome, Italy.",43101591,semaglutide
+G17,Munn-Chernoff MA et al.,1,"Department of Community, Family, and Addiction Sciences, Texas Tech University, Lubbock, TX 79409, USA.",43093317,semaglutide
+G12,Poitou C et al.,1,"Reference Center for Rare Diseases (PRADORT, Prader-Willi Syndrome and Other Rare Forms of Obesity With Eating Behavior Disorders), Nutrition Department, Pitié-",43086627,semaglutide
+G11,Lang CC et al.,1,"Division of Cardiovascular Research, Ninewells Hospital and Medical School, University of Dundee, Dundee DD1 9SY, UK.",43082601,semaglutide
+G15,Alon-Ellenbogen D et al.,1,"Department of Basic and Clinical Sciences, University of Nicosia Medical School, 2408 Nicosia, Cyprus.",43090431,semaglutide
+G13,Narwade S et al.,1,"Department of Pharmacology, Jawaharlal Nehru Medical College, Adani Institute of Higher Education and Research, Wardha 442107, Maharashtra, India.",43087762,semaglutide
+G16,Nakajima KI et al.,1,"Graduate School of Bioagricultural Sciences, Nagoya University, Nagoya 464-8601, Aichi, Japan.",43092083,semaglutide
+G10,Zha X et al.,1,"Department of Pharmacy, Chongming Hospital Affiliated to Shanghai University of Medicine and Health Sciences, Shanghai, China.",43080482,semaglutide
+G18,Hussain K et al.,1,"Division of Endocrinology and Diabetes, Sidra Medicine, Doha, Qatar.",43094878,semaglutide
+G21,Prabahar K et al.,1,"Department of Clinical Pharmacy, College of Pharmacy, Shaqra University, Dawadimi, Saudi Arabia.",43101639,semaglutide

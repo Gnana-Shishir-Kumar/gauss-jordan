@@ -1,0 +1,770 @@
+{
+  "c001": {
+    "verdict": "rct_supported",
+    "cited_ids": [
+      "PMID:33625476",
+      "PMID:33755728",
+      "PMID:35015037",
+      "PMID:38740993"
+    ],
+    "note": "supported by randomized human trial(s). Searched PubMed title/abstract for semaglutide AND (weight loss, obesity, body weight, body composition); 3853 hits, 8 papers read; 4 findings passed all checks. PubMed lists 10 Russian-language records for the compound; only their English abstracts were read. Support depends on one research group (Garvey WT et al.).",
+    "evidence": [
+      {
+        "pmid": "33755728",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 803,
+        "quote": "[S7] Results: Among 803 study participants who completed the 20-week run-in period (with a mean weight loss of 10.6%) and were randomized (mean age, 46 [SD, 12] years; 634 [79%] women; mean body weight, 107.2 kg [SD, 22.7 kg]), 787 participants (98.0%) completed the trial and 741 (92.3%) completed treatment. [S8] With continued semaglutide, mean body weight change from week 20 to week 68 was -7.9% vs +6.9% with the switch to placebo (difference, -14.8 [95% CI, -16.0 to -13.5] percentage points; P < .001). [S11] Conclusions And Relevance: Among adults with overweight or obesity who completed a 20-week run-in period with subcutaneous semaglutide, 2.4 mg once weekly, maintaining treatment with semaglutide compared with switching to placebo resulted in continued weight loss over the following 48 weeks.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "38740993",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 17604,
+        "quote": "[S1] In the SELECT cardiovascular outcomes trial, semaglutide showed a 20% reduction in major adverse cardiovascular events in 17,604 adults with preexisting cardiovascular disease, overweight or obesity, without diabetes. [S3] In patients treated with semaglutide, weight loss continued over 65 weeks and was sustained for up to 4 years. [S4] At 208 weeks, semaglutide was associated with mean reduction in weight (-10.2%), waist circumference (-7.7 cm) and waist-to-height ratio (-6.9%) versus placebo (-1.5%, -1.3 cm and -1.0%, respectively; P < 0.0001 for all comparisons versus placebo). [S5] Clinically meaningful weight loss occurred in both sexes and all races, body sizes and regions. [S10] In SELECT, at 208 weeks, semaglutide produced clinically significant weight loss and improvements in anthropometric measurements versus placebo. [S11] Weight loss was sustained over 4 years.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "33625476",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 611,
+        "quote": "[S4] Design, Setting, And Participants: Randomized, double-blind, parallel-group, 68-week, phase 3a study (STEP 3) conducted at 41 sites in the US from August 2018 to April 2020 in adults without diabetes (N = 611) and with either overweight (body mass index ≥27) plus at least 1 comorbidity or obesity (body mass index ≥30). [S5] Interventions: Participants were randomized (2:1) to semaglutide, 2.4 mg (n = 407) or placebo (n = 204), both combined with a low-calorie diet for the first 8 weeks and intensive behavioral therapy (ie, 30 counseling visits) during 68 weeks. [S9] At week 68, the estimated mean body weight change from baseline was -16.0% for semaglutide vs -5.7% for placebo (difference, -10.3 percentage points [95% CI, -12.0 to -8.6]; P < .001). [S10] More participants treated with semaglutide vs placebo lost at least 5% of baseline body weight (86.6% vs 47.6%, respectively; P < .001). [S11] A higher proportion of participants in the semaglutide vs placebo group achieved weight losses of at least 10% or 15% (75.3% vs 27.0% and 55.8% vs 13.2%, respectively; P < .001). [S12] Gastrointestinal adverse events were more frequent with semaglutide (82.8%) vs placebo (63.2%). [S13] T",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "35015037",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 126,
+        "quote": "[S4] Interventions: Participants were randomized (3:1:3:1) to receive once-weekly subcutaneous semaglutide, 2.4 mg (16-week escalation; n = 126), or matching placebo, or once-daily subcutaneous liraglutide, 3.0 mg (4-week escalation; n = 127), or matching placebo, plus diet and physical activity. [S5] Participants unable to tolerate 2.4 mg of semaglutide could receive 1.7 mg; participants unable to tolerate 3.0 mg of liraglutide discontinued treatment and could restart the 4-week titration. [S11] The mean weight change from baseline was -15.8% with semaglutide vs -6.4% with liraglutide (difference, -9.4 percentage points [95% CI, -12.0 to -6.8]; P < .001); weight change with pooled placebo was -1.9%. [S12] Participants had significantly greater odds of achieving 10% or more, 15% or more, and 20% or more weight loss with semaglutide vs liraglutide (70.9% of participants vs 25.6% [odds ratio, 6.3 {95% CI, 3.5 to 11.2}], 55.6% vs 12.0% [odds ratio, 7.9 {95% CI, 4.1 to 15.4}], and 38.5% vs 6.0% [odds ratio, 8.2 {95% CI, 3.5 to 19.1}], respectively; all P < .001). [S15] Conclusions And Relevance: Among adults with overweight or obesity without diabetes, once-weekly subcutaneous semaglut",
+        "counts": true,
+        "excluded": ""
+      }
+    ],
+    "usage": {
+      "llm_calls": 6,
+      "input_tokens": 7265,
+      "output_tokens": 2134
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names a measurable outcome (weight loss) in a defined population (adults with obesity), so a study could confirm or refute it.",
+      "kind": "efficacy",
+      "population": "adults with obesity",
+      "terms": [
+        "weight loss",
+        "obesity",
+        "body weight",
+        "body composition"
+      ]
+    }
+  },
+  "c002": {
+    "verdict": "rct_supported",
+    "cited_ids": [
+      "PMID:34170647",
+      "PMID:34672967"
+    ],
+    "note": "supported by randomized human trial(s). Searched PubMed title/abstract for tirzepatide AND (HbA1c, glycemic control, type 2 diabetes, glucose); 1748 hits, 9 papers read; 2 findings passed all checks. PubMed lists 4 Russian-language records for the compound; only their English abstracts were read. Support depends on one research group (Brown K et al.).",
+    "evidence": [
+      {
+        "pmid": "34170647",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 1879,
+        "quote": "[S3] Methods: In an open-label, 40-week, phase 3 trial, we randomly assigned 1879 patients, in a 1:1:1:1 ratio, to receive tirzepatide at a dose of 5 mg, 10 mg, or 15 mg or semaglutide at a dose of 1 mg. [S6] Results: The estimated mean change from baseline in the glycated hemoglobin level was -2.01 percentage points, -2.24 percentage points, and -2.30 percentage points with 5 mg, 10 mg, and 15 mg of tirzepatide, respectively, and -1.86 percentage points with semaglutide; the estimated differences between the 5-mg, 10-mg, and 15-mg tirzepatide groups and the semaglutide group were -0.15 percentage points (95% confidence interval [CI], -0.28 to -0.03; P = 0.02), -0.39 percentage points (95% CI, -0.51 to -0.26; P<0.001), and -0.45 percentage points (95% CI, -0.57 to -0.32; P<0.001), respectively. [S7] Tirzepatide at all doses was noninferior and superior to semaglutide. [S12] Conclusions: In patients with type 2 diabetes, tirzepatide was noninferior and superior to semaglutide with respect to the mean change in the glycated hemoglobin level from baseline to 40 weeks.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "34672967",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 1995,
+        "quote": "[S11] 1995 received at least one dose of tirzepatide 5 mg (n=329, 17%), 10 mg (n=328, 16%), or 15 mg (n=338, 17%), or glargine (n=1000, 50%), and were included in the modified intention-to-treat population. [S12] At 52 weeks, mean HbA1c changes with tirzepatide were -2·43% (SD 0·05) with 10 mg and -2·58% (0·05) with 15 mg, versus -1·44% (0·03) with glargine. [S13] The estimated treatment difference versus glargine was -0·99% (multiplicity adjusted 97·5% CI -1·13 to -0·86) for tirzepatide 10 mg and -1·14% (-1·28 to -1·00) for 15 mg, and the non-inferiority margin of 0·3% was met for both doses. [S14] Nausea (12-23%), diarrhoea (13-22%), decreased appetite (9-11%), and vomiting (5-9%) were more frequent with tirzepatide than glargine (nausea 2%, diarrhoea 4%, decreased appetite <1%, and vomiting 2%, respectively); most cases were mild to moderate and occurred during the dose-escalation phase. [S15] The percentage of participants with hypoglycaemia (glucose <54 mg/dL or severe) was lower with tirzepatide (6-9%) versus glargine (19%), particularly in participants not on sulfonylureas (tirzepatide 1-3% vs glargine 16%). [S18] Interpretation: In people with type 2 diabetes and elevated c",
+        "counts": true,
+        "excluded": ""
+      }
+    ],
+    "usage": {
+      "llm_calls": 6,
+      "input_tokens": 8419,
+      "output_tokens": 1763
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names a measurable outcome, HbA1c, in a defined population with type 2 diabetes, so a study could confirm or refute it.",
+      "kind": "efficacy",
+      "population": "type 2 diabetes",
+      "terms": [
+        "HbA1c",
+        "glycemic control",
+        "type 2 diabetes",
+        "glucose"
+      ]
+    }
+  },
+  "c003": {
+    "verdict": "rct_supported",
+    "cited_ids": [
+      "PMID:38905488"
+    ],
+    "note": "supported by randomized human trial(s). Searched PubMed title/abstract for tesamorelin AND (visceral adipose tissue, abdominal fat, lipodystrophy, HIV, body composition); 66 hits, 9 papers read; 2 findings passed all checks. No Russian-language PubMed records for the compound. Support depends on one research group (Fourman LT et al.).",
+    "evidence": [
+      {
+        "pmid": "21283099",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S1] In November 2010, tesamorelin (Egrifta; Theratechnologies/EMD Serono), a growth hormone-releasing factor analogue, was approved by the US Food and Drug Administration for the reduction of excess abdominal fat in HIV-infected patients with lipodystrophy.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "38905488",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 38,
+        "quote": "[S3] Design: We leveraged a randomized double-blind trial of 61 PWH and metabolic dysfunction-associated steatotic liver disease to evaluate the efficacy and safety of tesamorelin 2 mg once daily vs. identical placebo among participants on INSTI-based regimens at baseline. [S6] Results: Among 38 participants on INSTI-based regimens at baseline, 15 individuals on tesamorelin and 16 individuals on placebo completed the 12-month study. [S7] Tesamorelin led to significant declines in visceral fat (median [interquartile range]: -25 [-93, -2] vs. 14 [3, 41] cm 2 , P = 0.001), hepatic fat (-4.2% [-12.3%, -2.7%] vs. -0.5% [-3.9%, 2.7%], P = 0.01), and trunk-to-appendicular fat ratio (-0.1 [-0.3, 0.0] vs. 0.0 [-0.1, 0.1], P = 0.03). [S8] Tesamorelin was well tolerated with a similar frequency of adverse events, including hyperglycemia, between groups.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "39813152",
+        "stance": "supports",
+        "level": "human_rct",
+        "species": "human",
+        "subjects_n": 73,
+        "quote": "[S2] Tesamorelin, a growth hormone-releasing hormone, reduces AO and increases IGF-1, suggesting that it might mitigate NCI in people with HIV and viral suppression. [S5] Results: Seventy-three participants were randomized 3:2 to tesamorelin or SOC (2 mg subcutaneously daily). [S10] The tesamorelin group had a greater reduction in WC than the SOC group (median difference, -2.7 cm; P = .015). [S11] Conclusions: While tesamorelin reduced WC, the cognitive benefits did not significantly differ between groups.",
+        "counts": false,
+        "excluded": ""
+      },
+      {
+        "pmid": "20554713",
+        "stance": "supports",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": 806,
+        "quote": "[S4] Patients: A total of 806 ART-treated HIV patients with excess abdominal fat were randomized in a 2:1 fashion to receive tesamorelin 2 mg (n = 543) or placebo (n = 263) sc daily. [S6] Interventions: Tesamorelin (GHRH(1-44)) at a dose of 2 mg or identical placebo, sc, was given daily. [S8] Results: At wk 26, VAT decreased significantly in tesamorelin-treated patients (-24 +/- 41 vs. 2 +/- 35 cm(2), tesamorelin vs. placebo, P < 0.001; treatment effect, -15.4%). [S16] Conclusions: Treatment with tesamorelin reduces VAT and maintains the reduction for up to 52 wk, preserves abdominal sc adipose tissue, improves body image and lipids, and is overall well tolerated without clinically meaningful changes in glucose parameters.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "42139091",
+        "stance": "supports",
+        "level": "human_case",
+        "species": "human",
+        "subjects_n": 2,
+        "quote": "[S5] Case Presentations: Two adults with well-controlled HIV presented with central adiposity. [S7] Treatment with tesamorelin led to marked reductions in WC, improved lipid levels, and enhanced functional well-being. [S9] Incorporation of tesamorelin provided a more targeted approach to reduce visceral adiposity in this context.",
+        "counts": false,
+        "excluded": ""
+      },
+      {
+        "pmid": "41476424",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S12] Tesamorelin, approved for treating HIV-associated lipodystrophy, has no supporting orthopaedic evidence.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      }
+    ],
+    "usage": {
+      "llm_calls": 11,
+      "input_tokens": 11610,
+      "output_tokens": 3698
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names a measurable outcome (reduction in visceral adipose tissue) in a specific population, so a study could confirm or refute it.",
+      "kind": "efficacy",
+      "population": "people with HIV-associated lipodystrophy",
+      "terms": [
+        "visceral adipose tissue",
+        "abdominal fat",
+        "lipodystrophy",
+        "HIV",
+        "body composition"
+      ]
+    }
+  },
+  "c004": {
+    "verdict": "no_evidence_found",
+    "cited_ids": [],
+    "note": "no primary study in the searched set states a finding on this claim. Searched PubMed title/abstract for AOD-9604 / AOD9604 / AOD 9604 / hGH fragment 176-191 AND (weight, obesity, fat, body composition, adipose tissue, lipolysis); 9 hits, 5 papers read; 0 findings passed all checks. No Russian-language PubMed records for the compound.",
+    "evidence": [
+      {
+        "pmid": "11713213",
+        "stance": "supports",
+        "level": "animal",
+        "species": "mouse",
+        "subjects_n": null,
+        "quote": "[S1] Both human GH (hGH) and a lipolytic fragment (AOD9604) synthesized from its C-terminus are capable of inducing weight loss and increasing lipolytic sensitivity following long-term treatment in mice. [S3] Here we describe how hGH and AOD9604 can reduce body weight and body fat in obese mice following 14 d of chronic ip administration. [S6] The importance of beta(3)-AR was verified when long-term treatment with hGH and AOD9604 in beta(3)-AR knock-out mice failed to produce the change in body weight and increase in lipolysis that was observed in wild-type control mice.",
+        "counts": false,
+        "excluded": ""
+      },
+      {
+        "pmid": "11673763",
+        "stance": "supports",
+        "level": "animal",
+        "species": "mouse",
+        "subjects_n": null,
+        "quote": "[S6] Results: Both hGH and AOD significantly reduced body weight gain in obese mice. [S7] This was associated with increased in vivo fat oxidation and increased plasma glycerol levels (an index of lipolysis). [S10] Conclusions: Both hGH and its C-terminal fragment reduce body weight gain, increase fat oxidation, and stimulate lipolysis in obese mice, yet AOD9604 does not interact with the hGH receptor.",
+        "counts": false,
+        "excluded": ""
+      }
+    ],
+    "usage": {
+      "llm_calls": 7,
+      "input_tokens": 7080,
+      "output_tokens": 3382
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names a measurable outcome (fat loss) in a defined population (humans), so a study could confirm or refute it.",
+      "kind": "efficacy",
+      "population": "humans",
+      "terms": [
+        "weight",
+        "obesity",
+        "fat",
+        "body composition",
+        "adipose tissue",
+        "lipolysis"
+      ]
+    }
+  },
+  "c005": {
+    "verdict": "animal_only",
+    "cited_ids": [
+      "PMID:14554208",
+      "PMID:21030672"
+    ],
+    "note": "only animal or cell studies support it. Searched PubMed title/abstract for BPC-157 / BPC 157 / BPC157 / pentadecapeptide BPC AND (tendon, ligament, healing, rupture, injury); 117 hits, 10 papers read; 2 findings passed all checks. No Russian-language PubMed records for the compound.",
+    "evidence": [
+      {
+        "pmid": "14554208",
+        "stance": "supports",
+        "level": "animal",
+        "species": "rat",
+        "subjects_n": null,
+        "quote": "[S4] In rats, the right Achilles tendon transected (5 mm proximal to its calcaneal insertion) presents with a large tendon defect between cut ends. [S5] Agents (/kg b.w., i.p., once time daily) (BPC 157 (dissolved in saline, with no carrier addition) (10 microg, 10 ng or 10 pg) or saline (5.0 ml)), were firstly applied at 30 min after surgery, the last application at 24 h before autopsy. [S9] In comparison, pentadecapeptide BPC 157 fully improves recovery: (i) biomechanically, increased load of failure, load of failure per area and Young's modulus of elasticity; (ii) functionally, significantly higher AFI-values; (iii) microscopically, more mononuclears and less granulocytes, superior formation of fibroblasts, reticulin and collagen; (iv) macroscopically, smaller size and depth of tendon defect, and subsequently the reestablishment of full tendon integrity. [S12] In conclusion, these findings, particularly, Achilles tendon transection fully recovered in rats, peptide stability suitable delivery, usefully favor gastric pentadecapeptide BPC 157 in future Achilles tendon therapy.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "42578445",
+        "stance": "contradicts",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S3] Purpose: To summarize existing peer-reviewed data on 6 emerging peptides (BPC-157, thymosin beta-4 or TB-500, CJC-1295, MK-677, ipamorelin, and GHK-Cu [copper peptide]) for musculoskeletal recovery and enhancement in animal and human models. [S9] In animal models, most commonly rats, each compound demonstrated unique mechanisms with promising but variable effects on tendon, muscle, bone, and ligament healing. [S13] Conclusion: Despite promising findings in animal studies, the claimed benefits of emerging peptide supplements for musculoskeletal recovery and performance remain unsubstantiated by current human trials.",
+        "counts": false,
+        "excluded": ""
+      },
+      {
+        "pmid": "21030672",
+        "stance": "supports",
+        "level": "animal",
+        "species": "rat",
+        "subjects_n": null,
+        "quote": "[S2] Experimentally it has been demonstrated to accelerate the healing of many different wounds, including transected rat Achilles tendon. [S5] Results showed that BPC 157 significantly accelerated the outgrowth of tendon explants. [S7] However, the survival of BPC 157-treated cells was significantly increased under the H(2)O(2) stress. [S8] BPC 157 markedly increased the in vitro migration of tendon fibroblasts in a dose-dependent manner as revealed by transwell filter migration assay. [S9] BPC 157 also dose dependently accelerated the spreading of tendon fibroblasts on culture dishes. [S12] In conclusion, BPC 157 promotes the ex vivo outgrowth of tendon fibroblasts from tendon explants, cell survival under stress, and the in vitro migration of tendon fibroblasts, which is likely mediated by the activation of the FAK-paxillin pathway.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "30915550",
+        "stance": "supports",
+        "level": "review",
+        "species": "unknown",
+        "subjects_n": null,
+        "quote": "[S5] Currently, all studies investigating BPC 157 have demonstrated consistently positive and prompt healing effects for various injury types, both traumatic and systemic and for a plethora of soft tissues. [S6] However, to date, the majority of studies have been performed on small rodent models and the efficacy of BPC 157 is yet to be confirmed in humans. [S8] Despite this, it is apparent that BPC 157 has huge potential and following further development has promise as a therapy to conservatively treat or aid recovery in hypovascular and hypocellular soft tissues such as tendon and ligaments.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      }
+    ],
+    "usage": {
+      "llm_calls": 6,
+      "input_tokens": 6144,
+      "output_tokens": 1674
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names a measurable outcome (healing of torn tendons and ligaments) in a stated population (humans).",
+      "kind": "efficacy",
+      "population": "humans",
+      "terms": [
+        "tendon",
+        "ligament",
+        "healing",
+        "rupture",
+        "injury"
+      ]
+    }
+  },
+  "c006": {
+    "verdict": "human_uncontrolled",
+    "cited_ids": [
+      "PMID:39325560",
+      "PMID:40131143"
+    ],
+    "note": "human evidence, but no randomized trial (case reports, pilots, observational). Searched PubMed title/abstract for BPC-157 / BPC 157 / BPC157 / pentadecapeptide BPC AND (safety, tolerability, adverse, side effects, toxicity); 62 hits, 10 papers read; 2 findings passed all checks. No Russian-language PubMed records for the compound. Support depends on one research group (Lee E et al.).",
+    "evidence": [
+      {
+        "pmid": "42578445",
+        "stance": "contradicts",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S2] These peptides are increasingly popular with patients and athletes and are often perceived as low risk, despite the absence of efficacy or safety data for many emerging peptides. [S10] Human clinical studies were limited to a handful of investigations, most lacking robust controls or rigorous study designs. [S15] Because of the lack of robust efficacy and safety data, peptide supplements should not currently be recommended as a replacement or adjunct for existing orthopaedic standard of care.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "40131143",
+        "stance": "supports",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": 2,
+        "quote": "[S3] Objective: This IRB-approved study was conducted to assess whether intravenous BPC-157 is safe in humans. [S5] On day 1, 10 mg of BPC-157 in 250 cc of normal saline was infused over one hour. [S6] On day 2, fasting blood work was repeated, vital signs were recorded, and 20 mg of BPC-157 in 250 cc of normal saline was infused over one hour. [S11] Results: The infusions of BPC-157 resulted in no measurable effects on the tested biomarkers of the heart, liver, kidneys, thyroid, or blood glucose levels. [S12] The BPC-157 peptide infusion was tolerated, with no side effects reported. [S13] Conclusion: Intravenous infusion of up to 20 mg of BPC-157 in 2 healthy adults showed no adverse effects and was well-tolerated. [S14] The results of this pilot study showed the safety of BPC-157 in humans.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "19931318",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S1] Gastric pentadecapeptide BPC 157 (GEPPPGKPADDAGLV, an anti-ulcer peptide, efficient in inflammatory bowel disease trials (PL 14736), no toxicity reported, improved muscle crush injury.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "39325560",
+        "stance": "supports",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": 12,
+        "quote": "[S5] Participants: Twelve women between the ages of 39 and 76 years with a mean age of 58.3 years participated in this trial at a private clinic. [S8] Methods: The women underwent cystoscopy and were treated with injections of the peptide BPC-157 (total of 10 mg) around the area of inflammation of the bladder during a single procedure. [S12] No one dropped out of the study, and no adverse events were reported.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "21295044",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S2] Main Methods: Herein, we used the stable gastric pentadecapeptide BPC 157 (GEPPPGKPADDAGLV, MW 1419), an anti-ulcer peptide shown to be efficient in inflammatory bowel disease clinical trials (PL 14736) and various wound treatments with no toxicity reported.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "30915550",
+        "stance": "supports",
+        "level": "review",
+        "species": "unknown",
+        "subjects_n": null,
+        "quote": "[S6] However, to date, the majority of studies have been performed on small rodent models and the efficacy of BPC 157 is yet to be confirmed in humans. [S10] Promisingly, there are few studies reporting any adverse reactions to the administration of BPC 157, although there is still a need to understand the precise healing mechanisms for this therapy to achieve clinical realisation.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      }
+    ],
+    "usage": {
+      "llm_calls": 7,
+      "input_tokens": 6310,
+      "output_tokens": 2626
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim states a measurable safety and tolerability outcome in humans that studies could confirm or refute.",
+      "kind": "safety",
+      "population": "humans",
+      "terms": [
+        "safety",
+        "tolerability",
+        "adverse",
+        "side effects",
+        "toxicity"
+      ]
+    }
+  },
+  "c007": {
+    "verdict": "no_evidence_found",
+    "cited_ids": [],
+    "note": "no primary study in the searched set states a finding on this claim. Searched PubMed title/abstract for BPC-157 / BPC 157 / BPC157 / pentadecapeptide BPC AND (gastric juice, protein fragment, endogenous, isolation, origin); 41 hits, 10 papers read; 0 findings passed all checks. No Russian-language PubMed records for the compound.",
+    "evidence": [
+      {
+        "pmid": "1345210",
+        "stance": "supports",
+        "level": "animal",
+        "species": "rat",
+        "subjects_n": null,
+        "quote": "[S2] For Body Protection Compound (BPC), a newly partially characterized gastric juice peptide, the gastroprotection has largely been studied in basal and modified conditions of 48 h-restraint stress.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "21030672",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S1] Pentadecapeptide BPC 157, composed of 15 amino acids, is a partial sequence of body protection compound (BPC) that is discovered in and isolated from human gastric juice.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "9073154",
+        "stance": "supports",
+        "level": "animal",
+        "species": "unknown",
+        "subjects_n": null,
+        "quote": "[S1] Since superior protection against different gastrointestinal and liver lesions and antiinflammatory and analgesic activities were noted for pentadecapeptide BPC (an essential fragment of an organoprotective gastric juice protein named BPC), the beneficial mechanism of BPC 157 and its likely interactions with other systems were studied.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "25415472",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S1] BPC 157, a pentadecapeptide derived from human gastric juice, has been demonstrated to promote the healing of different tissues, including skin, muscle, bone, ligament and tendon in many animal studies.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "40005999",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S1] BPC 157, known as the \"Body Protection Compound\", is a pentadecapeptide isolated from human gastric juice that demonstrated its pleiotropic beneficial effects in various preclinical models mimicking medical conditions, such as tissue injury, inflammatory bowel disease, or even CNS disorders.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      }
+    ],
+    "usage": {
+      "llm_calls": 6,
+      "input_tokens": 6892,
+      "output_tokens": 2445
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim states a specific, testable property about the origin and nature of BPC-157.",
+      "kind": "provenance",
+      "population": "humans",
+      "terms": [
+        "gastric juice",
+        "protein fragment",
+        "endogenous",
+        "isolation",
+        "origin"
+      ]
+    }
+  },
+  "c008": {
+    "verdict": "human_uncontrolled",
+    "cited_ids": [
+      "PMID:30796078",
+      "PMID:33460908",
+      "PMID:41752902"
+    ],
+    "note": "human evidence, but no randomized trial (case reports, pilots, observational). Searched PubMed title/abstract for melanotan AND (adverse effects, toxicity, case report, safety, harm); 26 hits, 9 papers read; 3 findings passed all checks. PubMed lists 1 Russian-language records for the compound; only their English abstracts were read. Harm claim: 'supports' means the study reports harm.",
+    "evidence": [
+      {
+        "pmid": "33460908",
+        "stance": "supports",
+        "level": "human_case",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S3] We describe in this case report a patient presenting with acute ischemic priapism after subcutaneous injection of melanotan II. [S7] This case report highlights a rare presentation of acute ischemic priapism after melanotan II use, managed with surgical decompression. [S8] Future therapeutic applications of these agents and updated management guidelines should consider priapism as a possible side effect.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "22724573",
+        "stance": "supports",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S1] Injectable synthetic melanotropic peptides (often called melanotan) to enhance tanning are available over the Internet despite being unlicensed compounds with an unproven safety record. [S2] There have been reports of dysplastic naevi and melanoma associated with the use of melanotropic peptides. [S3] We report a case of melanotan-associated melanoma in situ.",
+        "counts": false,
+        "excluded": ""
+      },
+      {
+        "pmid": "39302005",
+        "stance": "supports",
+        "level": "human_case",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S12] Melanotan II is not approved on the market due to safety concerns.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "41752902",
+        "stance": "supports",
+        "level": "human_case",
+        "species": "human",
+        "subjects_n": 1,
+        "quote": "[S1] This case report presents a three-month follow-up of a patient who self-administered Melanotan II injections over a period of 64 days with the goal of achieving a deeper tanning effect. [S3] It acts primarily by activating melanocortin 1 receptors on melanocytes, stimulating eumelanin production and resulting in skin pigmentation independent of sun exposure. [S5] During the initial intraoral examination, brown pigmentation was observed on the attached gingiva in both the maxillary and mandibular arches. [S6] The lesions were almost symmetrically distributed, with a more intense coloration in the anterior region of the lower jaw. [S7] Additional pigmented areas with irregular shapes and poorly defined borders were noted on the left and right buccal mucosa. [S9] However, at the three-month follow-up, gingival pigmentation persisted, though with visibly reduced intensity.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "43060386",
+        "stance": "supports",
+        "level": "human_case",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S0] The dangers of social media misinformation: A case report on the risks of Melanotan II.",
+        "counts": false,
+        "excluded": ""
+      },
+      {
+        "pmid": "30796078",
+        "stance": "supports",
+        "level": "human_case",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S3] This case study presents a patient attending the accident and emergency department, in a tertiary urology centre, with acute priapism after abdominal subcutaneous injection of melanotan. [S5] The patient avoided requiring surgical shunting but had not yet recovered erectile function at 4-week follow-up. [S6] Acute priapism is an unreported side effect of melanocortin analogue use and this case report presents a patient managed without surgical intervention.",
+        "counts": true,
+        "excluded": ""
+      }
+    ],
+    "usage": {
+      "llm_calls": 13,
+      "input_tokens": 9817,
+      "output_tokens": 3982
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim states a measurable outcome (harm) in a defined population (people who used it), which could be confirmed or refuted by studies or case reports.",
+      "kind": "harm",
+      "population": "people",
+      "terms": [
+        "adverse effects",
+        "toxicity",
+        "case report",
+        "safety",
+        "harm"
+      ]
+    }
+  },
+  "c009": {
+    "verdict": "no_evidence_found",
+    "cited_ids": [],
+    "note": "no primary study in the searched set states a finding on this claim. Searched PubMed title/abstract for epitalon / epithalon / epithalamin AND (telomere length, lifespan, longevity, aging, telomerase); 50 hits, 10 papers read; 0 findings passed all checks. PubMed lists 75 Russian-language records for the compound; only their English abstracts were read.",
+    "evidence": [
+      {
+        "pmid": "12937682",
+        "stance": "supports",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S0] Epithalon peptide induces telomerase activity and telomere elongation in human somatic cells. [S1] Addition of Epithalon peptide in telomerase-negative human fetal fibroblast culture induced expression of the catalytical subunit, enzymatic activity of telomerase, and telomere elongation, which can be due to reactivation of telomerase gene in somatic cells and indicates the possibility of prolonging life span of a cell population and of the whole organism.",
+        "counts": false,
+        "excluded": ""
+      }
+    ],
+    "usage": {
+      "llm_calls": 7,
+      "input_tokens": 5920,
+      "output_tokens": 2332
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names measurable outcomes: telomere length and human lifespan.",
+      "kind": "efficacy",
+      "population": "humans",
+      "terms": [
+        "telomere length",
+        "lifespan",
+        "longevity",
+        "aging",
+        "telomerase"
+      ]
+    }
+  },
+  "c010": {
+    "verdict": "animal_only",
+    "cited_ids": [
+      "PMID:11950239",
+      "PMID:42542926"
+    ],
+    "note": "only animal or cell studies support it. Searched PubMed title/abstract for TB-500 / TB500 / TB 500 AND (soft tissue injury, tendon, ligament, muscle, wound, healing, recovery); 274 hits, 13 papers read; 3 findings passed all checks. No Russian-language PubMed records for the compound.",
+    "evidence": [
+      {
+        "pmid": "42578445",
+        "stance": "supports",
+        "level": "animal",
+        "species": "rat",
+        "subjects_n": null,
+        "quote": "[S9] In animal models, most commonly rats, each compound demonstrated unique mechanisms with promising but variable effects on tendon, muscle, bone, and ligament healing. [S13] Conclusion: Despite promising findings in animal studies, the claimed benefits of emerging peptide supplements for musculoskeletal recovery and performance remain unsubstantiated by current human trials.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "41359360",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": null,
+        "quote": "[S5] In vitro, the hydrogel promoted human corneal epithelial cell (HCEC) migration, proliferation, and tight junction recovery, while also enhancing myofibroblastic differentiation and cytoskeletal reorganization of human corneal stromal fibroblasts (HCSFs). [S6] In an alkali burn model, the hydrogel significantly accelerated epithelial regeneration, reduced inflammation, and improved corneal barrier function. [S7] Our work represents the first ocular application of TB500 and underscores the potential of enzyme-responsive, self-assembling peptide hydrogel as a localized and sustained delivery system for corneal repair.",
+        "counts": false,
+        "excluded": "peptide tested only in a combination"
+      },
+      {
+        "pmid": "42542926",
+        "stance": "supports",
+        "level": "animal",
+        "species": "rat",
+        "subjects_n": 8,
+        "quote": "[S2] Materials And Methods: Thirty-two male Sprague-Dawley rats, each aged 12 weeks and weighing approximately 330 g, underwent standardized Achilles tendon transection and repair and were randomly assigned to four groups, with eight rats in each group: control, BPC-157 (10 µg/kg/day), TB-500 (60 µg/kg/day), and combined BPC-157 + TB-500 (BPC + TB). [S3] Treatments were administered intraperitoneally for four weeks postoperatively. [S8] Results: Biomechanical testing revealed higher maximum load to failure values in the BPC-157 and TB-500 groups compared to controls, reaching statistical significance in the TB-500 group (p < 0.05). [S9] Histopathological evaluation demonstrated significantly lower total Bonar scores in the TB-500 group (p = 0.016) and significantly lower total Movin scores in the TB-500 and BPC + TB groups (p = 0.017 and p = 0.040, respectively) relative to controls, indicating improved tendon architecture, collagen alignment, and reduced degenerative changes. [S14] Conclusion: In this exploratory rat model study, both BPC-157 and TB-500 were associated with improved histopathological parameters and extracellular matrix organization during early Achilles tendon rep",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "38382158",
+        "stance": "contradicts",
+        "level": "in_vitro",
+        "species": "cells",
+        "subjects_n": null,
+        "quote": "[S10] No cytotoxicity of the parent and its metabolites was found. [S11] Ac-LKKTE only showed a significant wound healing activity compared to the control. [S13] Our results also suggest that the previously reported wound-healing activity of TB-500 in literature may be due to its metabolite Ac-LKKTE rather than the parent form.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "41476424",
+        "stance": "supports",
+        "level": "review",
+        "species": "unknown",
+        "subjects_n": null,
+        "quote": "[S10] TB-4 and its derivative TB-500 promoted angiogenesis and tissue repair in preclinical models, but human orthopaedic data are lacking, and both remain banned substances in sports.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "41490200",
+        "stance": "supports",
+        "level": "review",
+        "species": "unknown",
+        "subjects_n": null,
+        "quote": "[S3] Wound-healing peptides such as BPC-157, TB-500, and GHK-Cu promote angiogenesis, integrin-mediated extracellular matrix remodeling, and fibroblast activation, whereas growth hormone secretagogues like ipamorelin, CJC-1295, tesamorelin, sermorelin, and AOD-9604 activate IGF-1 signaling and satellite cell repair. [S5] Although preclinical studies are promising, there is a current lack of clinical trials.",
+        "counts": false,
+        "excluded": "background statement, not this study's result"
+      },
+      {
+        "pmid": "11950239",
+        "stance": "supports",
+        "level": "animal",
+        "species": "mouse",
+        "subjects_n": null,
+        "quote": "[S4] Eyes were irrigated copiously with phosphate buffered saline (PBS) and then treated topically with either Tbeta(4) (5 microg/5 microl PBS) or 5 microl PBS twice daily. [S6] Mouse corneas topically treated with 5 microg of Tbeta(4) twice daily after alkali injury demonstrated accelerated re-epithelialization at all time points and decreased polymorphonuclear leukocyte (PMN) infiltration at 7 days post injury (p.i.) when compared to PBS-treated controls. mRNA transcript levels were decreased several fold for interleukin (IL)-lbeta, and the chemokines macrophage inflammatory protein (MIP)-1alpha, MIP-1beta, MIP-2 and monocyte chemoattractant protein (MCP)-1 from 1 to 7 days after injury in the Tbeta(4)- vs. PBS-treated corneas. [S7] Thus, Tbeta(4) may provide a new clinical treatment for severe traumatic corneal wound disorders by promoting rapid corneal wound healing and decreasing both PMN infiltration and inflammatory cytokine and chemokine mRNA levels.",
+        "counts": true,
+        "excluded": ""
+      }
+    ],
+    "usage": {
+      "llm_calls": 9,
+      "input_tokens": 9104,
+      "output_tokens": 2549
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names a measurable outcome (accelerated recovery from soft tissue injury) that a study could confirm or refute.",
+      "kind": "efficacy",
+      "population": "",
+      "terms": [
+        "soft tissue injury",
+        "tendon",
+        "ligament",
+        "muscle",
+        "wound",
+        "healing",
+        "recovery"
+      ]
+    }
+  },
+  "c011": {
+    "verdict": "not_a_factual_claim",
+    "cited_ids": [],
+    "note": "not a factual claim: The claim uses vague terms like 'gut health' and 'overall recovery' without a measurable outcome, population, or comparator.",
+    "evidence": []
+  },
+  "c012": {
+    "verdict": "animal_only",
+    "cited_ids": [
+      "PMID:18825944",
+      "PMID:41479572"
+    ],
+    "note": "only animal or cell studies support it. Searched PubMed title/abstract for semax AND (cognition, cognitive function, memory, attention, executive function); 21 hits, 8 papers read; 2 findings passed all checks. PubMed lists 89 Russian-language records for the compound; only their English abstracts were read. Support depends on one research group (Myasoedov NF et al.).",
+    "evidence": [
+      {
+        "pmid": "41479572",
+        "stance": "supports",
+        "level": "animal",
+        "species": "mouse",
+        "subjects_n": null,
+        "quote": "[S4] The present study assessed the effect of the known neuroprotective peptide Semax and its derivative on the behavioral characteristics and development of amyloidosis in transgenic APPswe/PS1dE9/Blg mice acting as a model of Alzheimer's disease. [S5] The open field, novel object recognition, and Barnes maze tests demonstrated that both Semax and its derivative improved cognitive functions in mice.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "18825944",
+        "stance": "supports",
+        "level": "animal",
+        "species": "rat",
+        "subjects_n": null,
+        "quote": "[S3] Chronic treatment of brain-injuried rats with peptide semax, a synthetic analogue of ACTH(4-7), at a dose of 250 microg/kg (intranasal, once a day) during six days after photothrombosis resulted in restoration of spatial learning ability.",
+        "counts": true,
+        "excluded": ""
+      },
+      {
+        "pmid": "34418946",
+        "stance": "supports",
+        "level": "animal",
+        "species": "unknown",
+        "subjects_n": null,
+        "quote": "[S4] The comparison drug used peptide nootropic medicine Semax® (Met-Glu-His-Phe-Pro-Gly-Pro) at a dose of 0.1 mg/kg. [S6] Peptide NP9 was superior to Semax® in most indicators.",
+        "counts": false,
+        "excluded": ""
+      }
+    ],
+    "usage": {
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "spec": {
+      "factual": true,
+      "reason": "The claim names a measurable outcome (cognition) in a defined population (healthy adults), so a study could confirm or refute it.",
+      "kind": "efficacy",
+      "population": "healthy adults",
+      "terms": [
+        "cognition",
+        "cognitive function",
+        "memory",
+        "attention",
+        "executive function"
+      ]
+    }
+  }
+}

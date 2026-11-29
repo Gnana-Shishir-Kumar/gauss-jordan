@@ -1,0 +1,13 @@
+{
+  "summary": {
+    "score": 0.9519,
+    "train": 0.9565,
+    "test": 0.9483,
+    "evidence_precision": 1.0,
+    "evidence_recall": 0.895,
+    "items_correct": 30,
+    "items": 33
+  },
+  "lessons": [],
+  "saved": "20261129T183019Z"
+}

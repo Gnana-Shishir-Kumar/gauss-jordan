@@ -1,0 +1,215 @@
+{
+  "watched_at": "2026-11-29T18:33:02Z",
+  "since": "2026/11/25",
+  "checks": [
+    {
+      "check": "negative control has no primary source for every claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "positive control semaglutide/weight is supported_human",
+      "ok": true,
+      "detail": "supported_human"
+    },
+    {
+      "check": "no excluded finding (background, combination) is counted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "every counted finding quotes valid sentences",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "no human evidence level on a non-human finding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "eval gate (score >= baseline 0.9519 - 0.02)",
+      "ok": true,
+      "detail": 0.9519
+    }
+  ],
+  "usage": {
+    "llm_calls": 30,
+    "repair_calls": null,
+    "input_tokens": 26355,
+    "output_tokens": 21705,
+    "pubmed_calls": 31,
+    "openfda_calls": 18
+  },
+  "diff": {
+    "verdicts": [
+      {
+        "peptide": "tb-500",
+        "claim_id": "safety",
+        "from": "review_only",
+        "to": "in_vitro_only",
+        "direction": "stronger",
+        "claim": "TB-500 has no known side effects in humans."
+      }
+    ],
+    "new_evidence": [
+      {
+        "peptide": "tb-500",
+        "claim_id": "wound",
+        "pmid": "38382158",
+        "title": "Simultaneous quantification of TB-500 and its metabolites in in-vitro experiments and rats by UHPLC-Q-Exactive orbitrap MS/MS and their screening by wound healing activities in-vitro.",
+        "year": "2024",
+        "stance": "no_effect",
+        "level": "in_vitro",
+        "species": "cells",
+        "subjects_n": "",
+        "quote": "[S6] The metabolism of TB-500 was investigated in human serum, various in-vitro enzyme systems, and urine samples from rats treated with TB-500, and their biological activities measured by cytotoxicity and wound healing experiments were also evaluated in fibroblasts. [S11] Ac-LKKTE only showed a significant wound healing activity compared to the control. [S13] Our results also suggest that the previously reported wound-healing activity of TB-500 in literature may be due to its metabolite Ac-LKKTE rather than the parent form.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38382158/",
+        "new_since_last": "False"
+      },
+      {
+        "peptide": "tb-500",
+        "claim_id": "safety",
+        "pmid": "38382158",
+        "title": "Simultaneous quantification of TB-500 and its metabolites in in-vitro experiments and rats by UHPLC-Q-Exactive orbitrap MS/MS and their screening by wound healing activities in-vitro.",
+        "year": "2024",
+        "stance": "supports",
+        "level": "in_vitro",
+        "species": "cells",
+        "subjects_n": "",
+        "quote": "[S6] The metabolism of TB-500 was investigated in human serum, various in-vitro enzyme systems, and urine samples from rats treated with TB-500, and their biological activities measured by cytotoxicity and wound healing experiments were also evaluated in fibroblasts. [S10] No cytotoxicity of the parent and its metabolites was found.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38382158/",
+        "new_since_last": "False"
+      },
+      {
+        "peptide": "semaglutide",
+        "claim_id": "safety",
+        "pmid": "43101591",
+        "title": "Atrial Fibrillation in Patients Treated With Semaglutide: A Systematic Review and Meta-Analysis.",
+        "year": "2026",
+        "stance": "supports",
+        "level": "review",
+        "species": "human",
+        "subjects_n": "34822",
+        "quote": "[S8] Results: A pooled cohort of 34,822 patients with 506 new-onset AF cases was analyzed. [S9] Overall, semaglutide did not statistically significantly reduce the risk of new-onset AF compared with placebo (OR 0.86; 95% CI: 0.72-1.03; p = 0.10), with no heterogeneity (I2 = 0%). [S16] Conclusions: Semaglutide exhibits a robust cardiovascular safety profile, with no significant increase or decrease in the incidence of AF compared to placebo.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43101591/",
+        "new_since_last": "True"
+      },
+      {
+        "peptide": "semaglutide",
+        "claim_id": "weight",
+        "pmid": "43086627",
+        "title": "Shared Hyperphagia phenotypes and variable response to semaglutide in adults with neurodevelopmental obesity.",
+        "year": "2026",
+        "stance": "supports",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": "",
+        "quote": "[S6] In a subgroup with longitudinal follow-up (PWS, n = 8; other NDD, n = 12), changes in body weight and eating behavior were evaluated after 12 months of semaglutide treatment (2.4 mg/week). [S12] After 12 months of semaglutide, no significant changes in BMI or eating behavior were observed in PWS (-0.9 (3.5) kg/m2; p = 0.507; -1.1% weight loss). [S13] In contrast, the other NDD group showed significant BMI reduction (-4.3 (2.1) kg/m2; p < 0.001; -8.7% weight loss), decreased food responsiveness (-1.0 (0.8); p < 0.05), and improved satiety responsiveness (+ 0.6 (0.9); p < 0.05). [S15] Semaglutide was associated with limited behavioral and weight effects in PWS, but with weight-loss and appetite-regulation benefits in other NDD-related obesity.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43086627/",
+        "new_since_last": "True"
+      },
+      {
+        "peptide": "semaglutide",
+        "claim_id": "safety",
+        "pmid": "43080482",
+        "title": "Dose-formulation risk gradients of gastrointestinal adverse events with subcutaneous and oral semaglutide in type 2 diabetes: a systematic review and dose-response network meta-analysis.",
+        "year": "2026",
+        "stance": "contradicts",
+        "level": "human_observational",
+        "species": "human",
+        "subjects_n": "",
+        "quote": "[S7] Results: Twenty RCTs enrolling 18-014 participants were included. [S8] Pooled single-arm proportions were similar for subcutaneous semaglutide 0.5 mg (0.40, 95% CI 0.33-0.46) and 1.0 mg (0.42, 95% CI 0.37-0.46); follow-up duration was positively associated with logit-transformed 0.5 mg incidence (β = 0.0082 per week, 95% CI 0.0020-0.0143; 58.1% of heterogeneity explained). [S9] Pooled single-arm proportions for oral semaglutide were 0.25 (95% CI 0.11-0.46) at 3 mg, 0.42 (95% CI 0.26-0.61) at 7 mg, and 0.49 (95% CI 0.37-0.62) at 14 mg. [S10] NMA ranked subcutaneous semaglutide 2.0 mg (SUCRA = 90.1%), subcutaneous 1.0 mg (86.5%) and oral 14 mg (82.4%) highest for GI AE risk. [S12] Conclusion: GI AE risk with semaglutide is formulation- and dose-dependent: tolerability was comparable across standard subcutaneous maintenance doses, whereas oral risk increased monotonically with dose, with 14 mg ranking among the highest.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43080482/",
+        "new_since_last": "True"
+      }
+    ],
+    "leave_one_lab_out": [
+      {
+        "peptide": "tb-500",
+        "claim_id": "wound",
+        "from": "False",
+        "to": "True"
+      },
+      {
+        "peptide": "tb-500",
+        "claim_id": "safety",
+        "from": "True",
+        "to": "False"
+      }
+    ],
+    "safety": [
+      {
+        "peptide": "bpc-157",
+        "what": "FAERS reports",
+        "from": 48,
+        "to": 24,
+        "signal": false,
+        "top": "DRUG INEFFECTIVE (3); DYSPNOEA (3); ERYTHEMA (3); HEADACHE (3); ABDOMINAL DISCOMFORT (2); BALANCE DISORDER (2); DIZZINESS (2); DRUG EFFECT LESS THAN EXPECTED (2)"
+      },
+      {
+        "peptide": "semaglutide",
+        "what": "PubMed case reports",
+        "from": 326,
+        "to": 327,
+        "signal": true
+      }
+    ],
+    "new_papers": [
+      {
+        "peptide": "semaglutide",
+        "pmid": "43080482",
+        "title": "Dose-formulation risk gradients of gastrointestinal adverse events with subcutaneous and oral semaglutide in type 2 diabetes: a systematic review and dose-response network meta-analysis."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43082601",
+        "title": "Cardiovascular-Kidney-Metabolic Syndrome: From Disease Interplay to Therapeutic Advances."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43086627",
+        "title": "Shared Hyperphagia phenotypes and variable response to semaglutide in adults with neurodevelopmental obesity."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43087762",
+        "title": "Immuno-Metabolic Depression: From Immune-Metabolic Dysregulation to Biomarker-Guided Precision Psychiatry."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43089250",
+        "title": "Economic Burden of Obesity in Italy."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43090431",
+        "title": "Beyond the Scale: The Evolving Role of GLP1 Receptor Agonists in Modern HIV Care."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43093317",
+        "title": "GLP-1-Based Therapies in Eating Disorder Recovery."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43094878",
+        "title": "Preliminary clinical experience with combined semaglutide and methylphenidate therapy in young people with Prader-Willi syndrome: A four-patient case series."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43101591",
+        "title": "Atrial Fibrillation in Patients Treated With Semaglutide: A Systematic Review and Meta-Analysis."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43107182",
+        "title": "Semaglutide and cardio-renal protection: Mechanistic insights from FLOW, SELECT and the NHE3 paradox."
+      }
+    ],
+    "changed": true
+  },
+  "status": "published",
+  "status_reason": "changes published to atlas.html; previous run archived in 20261125T161444Z",
+  "seconds": 75.3
+}

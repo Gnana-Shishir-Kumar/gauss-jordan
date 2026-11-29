@@ -59,10 +59,19 @@ def normalize_species(text: str) -> str:
     return "unknown"
 
 
+_REVIEW_TITLE = re.compile(r"\b(systematic review|meta-analys[ie]s|narrative review|scoping review|umbrella review|"
+                           r"a review|literature review|review of)\b", re.I)
+
+
 def record_level(rec: Record) -> str:
-    """Level of the paper as a whole, before any finding is read."""
+    """Level of the paper as a whole, before any finding is read.
+
+    New papers are often not yet indexed (no MeSH, publication type only "Journal Article"), so a review is also
+    recognized from its title; otherwise a fresh meta-analysis would be read as a primary human study."""
     pt = set(rec.pub_types)
     mesh = set(rec.mesh)
+    if _REVIEW_TITLE.search(rec.title or "") and not pt & (_RCT | _TRIAL):
+        return "review"
     if pt & _RCT:
         return "human_rct"
     if pt & _TRIAL:

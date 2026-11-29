@@ -34,24 +34,19 @@ async def approval(fda: OpenFDABackend, names: tuple[str, ...]) -> dict:
 
 
 async def faers(fda: OpenFDABackend, names: tuple[str, ...], top: int = 8) -> dict:
-    """Report total and most frequent reactions across the given product names (FAERS free text and generic name)."""
-    total = 0
-    reactions: dict[str, int] = {}
-    queries = []
-    for n in names:
-        q = f'patient.drug.medicinalproduct:"{n}" OR patient.drug.openfda.generic_name:"{n}"'
-        queries.append(q)
-        head = await fda.spaced.call(lambda q=q: fda.http.get_json(
-            f"{OPENFDA}/event.json", {"search": q, "limit": 1}, "openFDA FAERS"))
-        t = int((((head or {}).get("meta") or {}).get("results") or {}).get("total") or 0)
-        if not t:
-            continue
-        total += t
-        cnt = await fda.spaced.call(lambda q=q: fda.http.get_json(
+    """Report total and most frequent reactions for the product, asked ONCE with every name variant OR-ed together.
+
+    Asking per name and adding the totals double-counts a report that matches two spellings ("BPC-157", "BPC 157");
+    one query lets FAERS count each report once."""
+    q = " OR ".join(f'patient.drug.medicinalproduct:"{n}" OR patient.drug.openfda.generic_name:"{n}"' for n in names)
+    head = await fda.spaced.call(lambda: fda.http.get_json(
+        f"{OPENFDA}/event.json", {"search": q, "limit": 1}, "openFDA FAERS"))
+    total = int((((head or {}).get("meta") or {}).get("results") or {}).get("total") or 0)
+    tops: list[tuple[str, int]] = []
+    if total:
+        cnt = await fda.spaced.call(lambda: fda.http.get_json(
             f"{OPENFDA}/event.json", {"search": q, "count": "patient.reaction.reactionmeddrapt.exact",
                                       "limit": top}, "openFDA FAERS count"))
-        for r in (cnt or {}).get("results") or []:
-            reactions[r["term"]] = reactions.get(r["term"], 0) + int(r["count"])
-    tops = sorted(reactions.items(), key=lambda kv: -kv[1])[:top]
+        tops = [(r["term"], int(r["count"])) for r in (cnt or {}).get("results") or []][:top]
     return {"faers_reports": total, "faers_top_reactions": "; ".join(f"{k} ({v})" for k, v in tops),
-            "faers_query": " | ".join(queries)}
+            "faers_query": q}

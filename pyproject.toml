@@ -15,6 +15,9 @@ dependencies = [
 [project.scripts]
 research = "research_agent.cli:main"
 peptide-audit = "research_agent.peptide.cli:main"
+peptide-eval = "research_agent.peptide.eval_cli:main"
+peptide-watch = "research_agent.peptide.watch_cli:main"
+peptide-track2 = "research_agent.peptide.track2:main"
 
 [dependency-groups]
 dev = ["pytest>=8.0"]
