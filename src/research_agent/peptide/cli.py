@@ -29,6 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--claims-file", help="vendor/forum text to take claims from (needs exactly one --peptides)")
     ap.add_argument("--claims-url", help="vendor/forum URL to take claims from, via Tavily Extract")
     ap.add_argument("--atlas-only", action="store_true")
+    ap.add_argument("--no-repair", action="store_true", help="turn off the in-run repair loop (on by default)")
     ap.add_argument("--refresh-search", action="store_true",
                     help="ask PubMed again instead of reusing the stored search snapshot (results may change)")
     a = ap.parse_args(argv)
@@ -70,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
             peptides = [with_claims(peptides[0], claims)]
         print(f"Auditing {len(peptides)} peptide(s) -> {out}")
         return await run_audit(peptides, llm=llm, settings=settings, out_dir=out, per_claim=a.per_claim,
-                               max_papers=a.max_papers, refresh_search=a.refresh_search)
+                               max_papers=a.max_papers, refresh_search=a.refresh_search,
+                               repair=not a.no_repair)
 
     try:
         run = asyncio.run(go())

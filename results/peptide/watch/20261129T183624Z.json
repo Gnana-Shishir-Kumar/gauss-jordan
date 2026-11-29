@@ -1,0 +1,107 @@
+{
+  "watched_at": "2026-11-29T18:36:24Z",
+  "since": "2026/11/25",
+  "checks": [
+    {
+      "check": "negative control has no primary source for every claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "positive control semaglutide/weight is supported_human",
+      "ok": true,
+      "detail": "supported_human"
+    },
+    {
+      "check": "no excluded finding (background, combination) is counted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "every counted finding quotes valid sentences",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "no human evidence level on a non-human finding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "eval gate (score >= baseline 0.9519 - 0.02)",
+      "ok": true,
+      "detail": 0.9519
+    }
+  ],
+  "usage": {
+    "llm_calls": 0,
+    "repair_calls": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "pubmed_calls": 14,
+    "openfda_calls": 18
+  },
+  "diff": {
+    "verdicts": [],
+    "new_evidence": [],
+    "leave_one_lab_out": [],
+    "safety": [],
+    "new_papers": [
+      {
+        "peptide": "semaglutide",
+        "pmid": "43080482",
+        "title": "Dose-formulation risk gradients of gastrointestinal adverse events with subcutaneous and oral semaglutide in type 2 diabetes: a systematic review and dose-response network meta-analysis."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43082601",
+        "title": "Cardiovascular-Kidney-Metabolic Syndrome: From Disease Interplay to Therapeutic Advances."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43086627",
+        "title": "Shared Hyperphagia phenotypes and variable response to semaglutide in adults with neurodevelopmental obesity."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43087762",
+        "title": "Immuno-Metabolic Depression: From Immune-Metabolic Dysregulation to Biomarker-Guided Precision Psychiatry."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43089250",
+        "title": "Economic Burden of Obesity in Italy."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43090431",
+        "title": "Beyond the Scale: The Evolving Role of GLP1 Receptor Agonists in Modern HIV Care."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43093317",
+        "title": "GLP-1-Based Therapies in Eating Disorder Recovery."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43094878",
+        "title": "Preliminary clinical experience with combined semaglutide and methylphenidate therapy in young people with Prader-Willi syndrome: A four-patient case series."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43101591",
+        "title": "Atrial Fibrillation in Patients Treated With Semaglutide: A Systematic Review and Meta-Analysis."
+      },
+      {
+        "peptide": "semaglutide",
+        "pmid": "43107182",
+        "title": "Semaglutide and cardio-renal protection: Mechanistic insights from FLOW, SELECT and the NHE3 paradox."
+      }
+    ],
+    "papers_added": 16,
+    "changed": false
+  },
+  "status": "published",
+  "status_reason": "no changes; atlas refreshed; previous run archived in 20261129T183302Z",
+  "seconds": 9.4
+}

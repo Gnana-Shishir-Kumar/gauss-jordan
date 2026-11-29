@@ -66,11 +66,16 @@ async def _records(pubmed: PubMedBackend, cache: Cache, pmids: list[str]) -> lis
 
 async def audit_peptide(peptide: Peptide, *, llm: LLMClient, settings: Settings, pubmed: PubMedBackend,
                         fda: OpenFDABackend, cache: Cache, per_claim: int, max_papers: int, usage: dict,
-                        log=print, refresh_search: bool = False) -> dict:
+                        log=print, refresh_search: bool = False, lessons: tuple[str, ...] = (),
+                        repair: bool = False, new_since: str | None = None) -> dict:
+    """`new_since` (YYYY/MM/DD, the watcher's last date): also ask PubMed for papers ADDED since then (Entrez date)
+    and audit them on top of the pinned snapshot, marked new_since_last. Totals (retmax=0 counts) are re-asked too.
+    The pinned papers keep their cached findings, so only genuinely new evidence can change a verdict."""
     t0 = time.perf_counter()
 
     async def search(query: str, retmax: int) -> tuple[list[str], int]:
-        return await _search(pubmed, cache, query, retmax, usage, refresh_search)
+        return await _search(pubmed, cache, query, retmax, usage, refresh_search or (new_since is not None
+                                                                                    and retmax == 0))
 
     _, name_total = await search(tiab(peptide.terms), 0)
     ordered: list[str] = []
@@ -98,18 +103,37 @@ async def audit_peptide(peptide: Peptide, *, llm: LLMClient, settings: Settings,
             if k < len(ids) and ids[k] not in ordered:
                 ordered.append(ids[k])
     ordered = ordered[:max_papers]
+    # Papers earlier watches added stay in the set (pinned in the cache), so they do not vanish once their
+    # "added since" window has passed. New ones are pinned below.
+    pinned = list(cache.get("pinned", peptide.id) or [])
+    ordered += [i for i in pinned if i not in ordered]
+    new_pmids: set[str] = set()
+    if new_since:
+        window = f' AND ("{new_since}"[edat] : "3000"[edat])'
+        for c in peptide.claims:
+            ids, _ = await search(claim_query(peptide.terms, c.terms) + window, per_claim)
+            for i in ids:
+                via.setdefault(i, "name")
+                if i not in ordered:
+                    ordered.append(i)
+                    new_pmids.add(i)
+        if new_pmids:
+            cache.put("pinned", pinned + sorted(new_pmids), peptide.id)
     records = await _records(pubmed, cache, ordered)
     usage["pubmed_calls"] += (len(ordered) + 39) // 40
     for r in records:
         r.matched_via = via.get(r.pmid, "name")
-    log(f"  {peptide.name}: {name_total} PubMed records name it; auditing {len(records)} papers")
+    log(f"  {peptide.name}: {name_total} PubMed records name it; auditing {len(records)} papers"
+        + (f" ({len(new_pmids)} added to PubMed since {new_since})" if new_since else ""))
 
     groups = labs.cluster(records)
     group_info = labs.group_labels(records, groups)
     sem = asyncio.Semaphore(settings.limits.max_concurrency)
-    per_paper = await asyncio.gather(*(findings_for(llm, settings, cache, peptide, r, sem, usage) for r in records))
+    per_paper = await asyncio.gather(*(findings_for(llm, settings, cache, peptide, r, sem, usage, lessons, repair)
+                                         for r in records))
     rows = [row for paper in per_paper for row in paper]
     for row in rows:
+        row["new_since_last"] = row["pmid"] in new_pmids
         row["group"] = groups.get(row["pmid"], "")
         row["group_label"] = group_info.get(row["group"], {}).get("label", "")
 
@@ -119,7 +143,7 @@ async def audit_peptide(peptide: Peptide, *, llm: LLMClient, settings: Settings,
     appr = await safety.approval(fda, peptide.fda_names or (peptide.name,))
     fa = await safety.faers(fda, peptide.fda_names or (peptide.name,))
     _, case_total = await search(tiab(peptide.terms) + ' AND "case reports"[pt]', 0)
-    usage["openfda_calls"] += 2 * max(1, len(peptide.fda_names))
+    usage["openfda_calls"] += 2 + max(1, len(peptide.fda_names))
     case_rows = [r for r in records if "Case Reports" in r.pub_types]
     saf = {
         "peptide": peptide.id, "peptide_name": peptide.name, "control": peptide.control, "notes": peptide.notes,
@@ -129,7 +153,7 @@ async def audit_peptide(peptide: Peptide, *, llm: LLMClient, settings: Settings,
         "largest_group_share": round(group_info["G1"]["n_papers"] / len(records), 3) if records else None,
         **{k: (", ".join(v) if isinstance(v, list) else v) for k, v in appr.items()},
         **fa,
-        "pubmed_case_reports": case_total,
+        "pubmed_case_reports": case_total, "new_papers": len(new_pmids),
         "case_report_pmids": " ".join(r.pmid for r in case_rows),
         "adverse_events_in_findings": "; ".join(sorted({r["adverse_events"] for r in rows
                                                         if r["counts"] and r["adverse_events"]}))[:600],
@@ -159,9 +183,15 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
 async def run_audit(peptides: list[Peptide], *, llm: LLMClient, settings: Settings, out_dir: Path,
                     per_claim: int = 8, max_papers: int = 30, pubmed: PubMedBackend | None = None,
                     fda: OpenFDABackend | None = None, log=print, refresh_search: bool = False,
-                    usage: dict | None = None, cache_dir: Path | None = None) -> dict:
+                    usage: dict | None = None, cache_dir: Path | None = None,
+                    lessons: tuple[str, ...] | None = None, repair: bool = True,
+                    new_since: str | None = None) -> dict:
     """`usage`: pass a dict to watch call counts while the run is going (the web UI does); it is filled in place.
-    `cache_dir`: share one model/search cache between output folders (default: out_dir/cache)."""
+    `cache_dir`: share one model/search cache between output folders (default: out_dir/cache).
+    `lessons`: extraction lessons; None loads the accepted ones from the ledger (evals/peptide/lessons.json)."""
+    if lessons is None:
+        from .lessons import accepted_lessons
+        lessons = accepted_lessons()
     out_dir.mkdir(parents=True, exist_ok=True)
     cache = Cache(cache_dir or out_dir / "cache")
     pubmed = pubmed or PubMedBackend.from_settings(settings)
@@ -185,7 +215,8 @@ async def run_audit(peptides: list[Peptide], *, llm: LLMClient, settings: Settin
     for p in peptides:
         res = await audit_peptide(p, llm=llm, settings=settings, pubmed=pubmed, fda=fda, cache=cache,
                                   per_claim=per_claim, max_papers=max_papers, usage=usage, log=log,
-                                  refresh_search=refresh_search)
+                                  refresh_search=refresh_search, lessons=lessons,
+                                  repair=repair, new_since=new_since)
         all_cells += res["cells"]
         all_find += res["findings"]
         all_groups += res["groups"]
@@ -196,6 +227,6 @@ async def run_audit(peptides: list[Peptide], *, llm: LLMClient, settings: Settin
     _write_csv(out_dir / "safety.csv", all_safety)
     run = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "prompt_version": PROMPT_VERSION,
            "model_fast": settings.models.fast, "per_claim": per_claim, "max_papers": max_papers,
-           "peptides": [p.id for p in peptides], "seconds": round(time.perf_counter() - t0, 1), **usage}
+           "peptides": [p.id for p in peptides], "lessons": list(lessons), "repair": repair, "seconds": round(time.perf_counter() - t0, 1), **usage}
     (out_dir / "run.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
     return run

@@ -194,14 +194,24 @@ class Cache:
         self._p(kind, *parts).write_text(json.dumps(data), encoding="utf-8")
 
 
+def extract_system(lessons: tuple[str, ...] = ()) -> str:
+    """The extraction prompt plus accepted lessons (evals/peptide/lessons.json). Fixed for a whole run, so it stays
+    byte-identical across calls; the lessons are part of every cache key, so changing them re-extracts."""
+    if not lessons:
+        return EXTRACT_SYSTEM
+    return EXTRACT_SYSTEM + "\n\nLessons from earlier audits (each was kept only because it improved a labelled " \
+        "evaluation set; apply them):\n" + "\n".join(f"- {t}" for t in lessons)
+
+
 async def extract_paper(llm: LLMClient, settings: Settings, cache: Cache, peptide: Peptide, claims: list[Claim],
-                        rec: Record, sem: asyncio.Semaphore, usage: dict) -> list[Finding]:
-    key = (rec.pmid, json.dumps([c.text for c in claims]))
+                        rec: Record, sem: asyncio.Semaphore, usage: dict, lessons: tuple[str, ...] = ()
+                        ) -> list[Finding]:
+    key = (rec.pmid, json.dumps([c.text for c in claims])) + ((json.dumps(list(lessons)),) if lessons else ())
     hit = cache.get("extract", *key)
     if hit is not None:
         return [Finding.model_validate(x) for x in hit]
     async with sem:
-        res = await llm.complete_json(model=settings.models.fast, system=EXTRACT_SYSTEM,
+        res = await llm.complete_json(model=settings.models.fast, system=extract_system(lessons),
                                       user=extract_user(peptide, claims, rec), schema=PaperFindings)
     usage["llm_calls"] += 1
     usage["input_tokens"] += res.input_tokens
@@ -273,48 +283,127 @@ def code_gates(f: Finding, rec: Record) -> dict:
     }
 
 
+REPAIR_VERSION = "pep-r-2026.11.1"
+_KIND_VERSION["repair"] = REPAIR_VERSION
+
+
+def _failure(row: dict) -> str | None:
+    """Why a finding failed a check, if it is one repair can address. Exclusions (background, combination) are
+    judgments, not failures, so they are not retried."""
+    if row.get("excluded"):
+        return None
+    if row["gate_ids"] != "pass":
+        return f"citation check failed: {row['gate_ids_note'] or 'no valid sentence cited'}"
+    if row["gate_entailment"] in ("partial", "unsupported"):
+        return f"the cited sentences were judged {row['gate_entailment']}: {row['entailment_note']}"
+    return None
+
+
+def repair_user(peptide: Peptide, claims: list[Claim], rec: Record, failures: dict[str, tuple[Finding, str]]) -> str:
+    lines = "\n".join(f"- claim {cid}: you reported stance={f.stance}, species={f.species or '?'}, cited "
+                      f"{', '.join(f'S{i}' for i in f.sentence_ids) or 'nothing'}. Problem: {why}"
+                      for cid, (f, why) in failures.items())
+    return (extract_user(peptide, [c for c in claims if c.id in failures], rec)
+            + "\n\nYour previous findings for these claims failed an independent check:\n" + lines
+            + "\n\nRe-read the sentences and return corrected findings for ONLY these claims. Cite the sentences that"
+              " state the result itself (and, if needed, the one naming the product or species). If no sentence"
+              " states a finding for a claim, return stance \"not_addressed\" for it: that is a correct answer, not a"
+              " failure.")
+
+
+async def _repair(llm: LLMClient, settings: Settings, cache: Cache, peptide: Peptide, rec: Record,
+                  failures: dict[str, tuple[Finding, str]], sem: asyncio.Semaphore, usage: dict,
+                  lessons: tuple[str, ...]) -> list[Finding]:
+    key = (rec.pmid, json.dumps(sorted((cid, f.model_dump_json(), why) for cid, (f, why) in failures.items())),
+           json.dumps(list(lessons)))
+    hit = cache.get("repair", *key)
+    if hit is not None:
+        return [Finding.model_validate(x) for x in hit]
+    async with sem:
+        res = await llm.complete_json(model=settings.models.fast, system=extract_system(lessons),
+                                      user=repair_user(peptide, list(peptide.claims), rec, failures),
+                                      schema=PaperFindings)
+    usage["llm_calls"] += 1
+    usage["repair_calls"] = usage.get("repair_calls", 0) + 1
+    usage["input_tokens"] += res.input_tokens
+    usage["output_tokens"] += res.output_tokens
+    out = [f for f in res.data.findings if f.claim_id in failures]
+    cache.put("repair", [f.model_dump() for f in out], *key)
+    return out
+
+
+def _row(peptide: Peptide, rec: Record, f: Finding) -> dict:
+    g = code_gates(f, rec)
+    species = normalize_species(f.species) if f.species else "unknown"
+    return {
+        "peptide": peptide.id, "claim_id": f.claim_id, "pmid": rec.pmid, "title": rec.title, "year": rec.year,
+        "journal": rec.journal, "url": rec.url, "stance": f.stance, "species": species,
+        "species_raw": f.species, "level": finding_level(rec, species), "subjects_n": g["subjects_n"],
+        "dose": g["dose"], "route": f.route, "adverse_events": f.adverse_events, "summary": f.summary,
+        "sentence_ids": " ".join(f"S{i}" for i in g["valid_ids"]), "quote": g["quote"],
+        "gate_numbers": g["numbers"], "gate_numbers_note": g["numbers_note"], "gate_ids": g["ids"],
+        "gate_ids_note": g["ids_note"], "gate_entailment": "skipped",
+        "entailment_note": "" if g["ids"] == "pass" else "no valid cited sentences",
+        "matched_via": rec.matched_via, "pub_types": "; ".join(rec.pub_types),
+        "basis": f.basis, "peptide_alone": f.peptide_alone, "repair": "",
+    }
+
+
+async def _verify_rows(llm, settings, cache, peptide, by_id, rec, pairs, sem, usage) -> None:
+    todo = [(row, f) for row, f in pairs if row["gate_ids"] == "pass"]
+    results = await asyncio.gather(*(verify_finding(llm, settings, cache, peptide, by_id[f.claim_id], f, rec, sem,
+                                                    usage) for _, f in todo))
+    for (row, _), v in zip(todo, results):
+        row["gate_entailment"] = v["status"]
+        row["entailment_note"] = v.get("note", "")
+    for row, _ in pairs:
+        # background restatements and combination products are shown but never counted as evidence for the peptide
+        row["excluded"] = ("background statement, not this study's result" if row["basis"] == "background" else
+                           "peptide tested only in a combination" if not row["peptide_alone"] else "")
+        row["counts"] = (row["gate_ids"] == "pass" and row["gate_entailment"] == "supported" and not row["excluded"])
+
+
 async def findings_for(llm: LLMClient, settings: Settings, cache: Cache, peptide: Peptide, rec: Record,
-                       sem: asyncio.Semaphore, usage: dict) -> list[dict]:
-    """All gated findings for one paper, as flat rows (one per claim the paper addresses)."""
+                       sem: asyncio.Semaphore, usage: dict, lessons: tuple[str, ...] = (),
+                       repair: bool = False) -> list[dict]:
+    """All gated findings for one paper, as flat rows (one per claim the paper addresses).
+
+    With `repair`, findings that fail the citation or entailment check get ONE re-extraction for the paper, with the
+    failure reasons attached, and go through the same gates again. The verifier is unchanged and independent, so a
+    repair can only count if the cited sentences really state it; "not addressed" is an allowed answer."""
     claims = list(peptide.claims)
     by_id = {c.id: c for c in claims}
     try:
-        found = await extract_paper(llm, settings, cache, peptide, claims, rec, sem, usage)
+        found = await extract_paper(llm, settings, cache, peptide, claims, rec, sem, usage, lessons)
     except Exception as exc:  # noqa: BLE001
         usage["errors"].append(f"extract {rec.pmid}: {type(exc).__name__}: {str(exc)[:120]}")
         return []
-    rows = []
-    checks = []
-    for f in found:
-        if f.stance == "not_addressed":
-            continue
-        g = code_gates(f, rec)
-        species = normalize_species(f.species) if f.species else "unknown"
-        row = {
-            "peptide": peptide.id, "claim_id": f.claim_id, "pmid": rec.pmid, "title": rec.title, "year": rec.year,
-            "journal": rec.journal, "url": rec.url, "stance": f.stance, "species": species,
-            "species_raw": f.species, "level": finding_level(rec, species), "subjects_n": g["subjects_n"],
-            "dose": g["dose"], "route": f.route, "adverse_events": f.adverse_events, "summary": f.summary,
-            "sentence_ids": " ".join(f"S{i}" for i in g["valid_ids"]), "quote": g["quote"],
-            "gate_numbers": g["numbers"], "gate_numbers_note": g["numbers_note"], "gate_ids": g["ids"],
-            "gate_ids_note": g["ids_note"], "gate_entailment": "skipped", "entailment_note": "",
-            "matched_via": rec.matched_via, "pub_types": "; ".join(rec.pub_types),
-            "basis": f.basis, "peptide_alone": f.peptide_alone,
-        }
-        rows.append(row)
-        if g["ids"] == "pass":
-            checks.append((row, f))
-        else:
-            row["gate_entailment"] = "skipped"
-            row["entailment_note"] = "no valid cited sentences"
-    results = await asyncio.gather(*(verify_finding(llm, settings, cache, peptide, by_id[f.claim_id], f, rec, sem,
-                                                    usage) for _, f in checks))
-    for (row, _), v in zip(checks, results):
-        row["gate_entailment"] = v["status"]
-        row["entailment_note"] = v.get("note", "")
-    for r in rows:
-        # background restatements and combination products are shown but never counted as evidence for the peptide
-        r["excluded"] = ("background statement, not this study's result" if r["basis"] == "background" else
-                         "peptide tested only in a combination" if not r["peptide_alone"] else "")
-        r["counts"] = (r["gate_ids"] == "pass" and r["gate_entailment"] == "supported" and not r["excluded"])
-    return rows
+    pairs = [(_row(peptide, rec, f), f) for f in found if f.stance != "not_addressed" and f.claim_id in by_id]
+    await _verify_rows(llm, settings, cache, peptide, by_id, rec, pairs, sem, usage)
+    if repair:
+        failures = {f.claim_id: (f, why) for row, f in pairs if (why := _failure(row))}
+        if failures:
+            try:
+                fixed = {f.claim_id: f for f in await _repair(llm, settings, cache, peptide, rec, failures, sem,
+                                                                usage, lessons)}
+            except Exception as exc:  # noqa: BLE001 - a failed repair keeps the original, uncounted finding
+                usage["errors"].append(f"repair {rec.pmid}: {type(exc).__name__}: {str(exc)[:120]}")
+                fixed = {}
+            new_pairs = [(_row(peptide, rec, f), f) for f in fixed.values() if f.stance != "not_addressed"]
+            await _verify_rows(llm, settings, cache, peptide, by_id, rec, new_pairs, sem, usage)
+            new_by = {row["claim_id"]: (row, f) for row, f in new_pairs}
+            out = []
+            for row, f in pairs:
+                cid = row["claim_id"]
+                if cid not in failures:
+                    out.append((row, f))
+                elif cid in new_by:
+                    nrow, nf = new_by[cid]
+                    nrow["repair"] = "repaired" if nrow["counts"] else "repair failed"
+                    out.append((nrow, nf))
+                else:
+                    row["repair"] = "withdrawn: no finding on re-reading"
+                    out.append((row, f))
+            pairs = out
+    return [row for row, _ in pairs]
+

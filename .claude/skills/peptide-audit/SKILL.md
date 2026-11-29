@@ -39,6 +39,20 @@ When reporting to the user:
 5. For unapproved peptides, a FAERS count of 0 means **no surveillance**, not safety. Say so.
 6. Quote the evidence from `findings.csv` (`quote`, with its PMID), not from memory.
 
+## Check quality before trusting a change
+
+```powershell
+uv run peptide-eval invariants results/peptide   # must all pass
+uv run peptide-eval score --gate                 # fails on a regression against evals/peptide/baseline.json
+uv run peptide-eval learn                        # propose lessons; keeps only ones that improve the held-out eval
+```
+
+After changing prompts or code in `src/research_agent/peptide/`, run the gate before reporting results. Mention which accepted lessons were in the prompt (`run.json` → `lessons`).
+
+## Watcher
+
+`uv run peptide-watch` re-audits on a schedule: papers new since the last watch, FAERS/FDA refresh, invariants plus the eval gate, then publish or hold. Read `results/peptide/watch/latest.md` to report what changed. If the status is **held**, say which check failed; the published atlas was not changed. Never register or change the scheduled task (`scripts/peptide_watch.ps1`) without the user's OK.
+
 ## Rules
 
 - This is a research audit, not medical or dosing advice. Never recommend a dose, a source or a protocol.

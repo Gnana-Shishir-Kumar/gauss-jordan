@@ -364,3 +364,290 @@ def test_pubmed_error_body_is_retried_not_read_as_zero_hits():
     pm.spaced.interval = 0
     ids, n = asyncio.run(search_ids(pm, '("BPC-157"[tiab])', 5))
     assert n == 3 and ids == ["1001", "1002", "1003"] and Flaky.n == 2
+
+
+# --- eval gate and lessons ledger -------------------------------------------------------------------------------
+
+from research_agent.peptide import evaluate, lessons as ledger_mod  # noqa: E402
+from research_agent.peptide.extract import Cache, extract_system  # noqa: E402
+from research_agent.peptide.lessons import Proposed  # noqa: E402
+
+GOLD = [
+    {"peptide": "bpc-157", "pmid": "1001", "claim_id": "tendon", "evidence": True, "stance_in": ["supports"],
+     "level_in": ["animal"], "why": "rat tendon"},
+    {"peptide": "bpc-157", "pmid": "1003", "claim_id": "tendon", "evidence": False, "stance_in": [], "level_in": [],
+     "why": "review"},
+    {"peptide": "semaglutide", "pmid": "2001", "claim_id": "weight", "evidence": True, "stance_in": ["supports"],
+     "level_in": ["human_rct"], "why": "RCT"},
+    {"peptide": "bpc-157", "pmid": "1002", "claim_id": "gut", "evidence": True, "stance_in": ["supports"],
+     "level_in": ["animal"], "why": "rat colitis"},
+]
+
+
+class LearningLLM(FakeLLM):
+    """Gets 1002/gut wrong (calls it background) unless the prompt carries the FIX lesson; the BAD lesson breaks
+    2001/weight. Proposes both lessons, so learn() has to keep one and reject the other."""
+
+    async def complete_json(self, *, model, system, user, schema, context=None):
+        if schema is Proposed:
+            self.calls += 1
+            return LLMResult(data=Proposed(lessons=["FIX: a result the study itself reports is own_result.",
+                                                    "BAD: treat every randomized trial as background."]), model=model)
+        res = await super().complete_json(model=model, system=system, user=user, schema=schema, context=context)
+        if schema is PaperFindings:
+            pmid = re.search(r'pmid="(\d+)"', user).group(1)
+            fs = [f.model_copy() for f in res.data.findings]
+            for f in fs:
+                if pmid == "1002" and "FIX:" not in system:
+                    f.basis = "background"
+                if pmid == "2001" and "BAD:" in system:
+                    f.basis = "background"
+            return LLMResult(data=PaperFindings(findings=fs), model=model)
+        return res
+
+
+def test_eval_scores_against_gold(tmp_path):
+    pm, _ = _backends()
+    res = asyncio.run(evaluate.score((), llm=FakeLLM(), settings=Settings(), cache=Cache(tmp_path), pubmed=pm,
+                                     gold=GOLD))
+    s = res["summary"]
+    assert s["score"] == 1.0 and s["items_correct"] == 4 and s["evidence_precision"] == 1.0
+    assert {i["split"] for i in res["items"]} <= {"train", "test"}
+
+
+def test_learn_accepts_only_lessons_that_improve_the_eval(tmp_path, monkeypatch):
+    pm, _ = _backends()
+    monkeypatch.setattr(evaluate, "split_of", lambda pmid: "train" if pmid == "1002" else "test")
+    llm = LearningLLM()
+    res = asyncio.run(evaluate.learn(llm=llm, settings=Settings(), cache=Cache(tmp_path / "c"), pubmed=pm,
+                                     gold=GOLD, root=tmp_path, log=lambda *_: None))
+    assert res["baseline"]["score"] < 1.0 and res["final"]["score"] == 1.0
+    assert [x.split(":")[0] for x in res["accepted"]] == ["FIX"]
+    assert [x.split(":")[0] for x in res["rejected"]] == ["BAD"]
+    assert ledger_mod.accepted_lessons(tmp_path) == ("FIX: a result the study itself reports is own_result.",)
+    hist = ledger_mod.history(tmp_path)
+    assert [h["decision"] for h in hist] == ["accepted", "rejected"]
+    assert hist[1]["after"]["test"] < hist[1]["before"]["test"]
+
+
+def test_lessons_change_prompt_and_cache_key(tmp_path):
+    assert extract_system() != extract_system(("Always check X.",))
+    assert "Always check X." in extract_system(("Always check X.",))
+    pm, fda = _backends()
+    llm = FakeLLM()
+    kw = dict(settings=Settings(), out_dir=tmp_path, pubmed=pm, fda=fda, log=lambda *_: None)
+    pep = [p for p in _catalog() if p.id == "semaglutide"]
+    asyncio.run(run_audit(pep, llm=llm, lessons=(), **kw))
+    n = llm.calls
+    asyncio.run(run_audit(pep, llm=llm, lessons=(), **kw))
+    assert llm.calls == n  # cached
+    run = asyncio.run(run_audit(pep, llm=llm, lessons=("Always check X.",), **kw))
+    assert llm.calls > n and run["lessons"] == ["Always check X."]
+
+
+def test_proposed_lessons_are_filtered():
+    class P(FakeLLM):
+        async def complete_json(self, *, model, system, user, schema, context=None):
+            return LLMResult(data=Proposed(lessons=["Mention PMID 12345678 here.", "short", "Keep this general rule.",
+                                                    "Keep this general rule."]), model=model)
+
+    out = asyncio.run(ledger_mod.propose(P(), Settings(), [GOLD[0] | {"got_evidence": False, "got_stance": "x",
+                                                                       "got_level": "y"}], ()))
+    assert out == ["Keep this general rule."]
+
+
+def test_invariants(audited):
+    out, _, _, _ = audited
+    checks = evaluate.invariants(out)
+    assert checks and all(c["ok"] for c in checks), checks
+    rows = list(csv.DictReader((out / "findings.csv").open(encoding="utf-8")))
+    rows[0]["counts"], rows[0]["excluded"] = "True", "peptide tested only in a combination"
+    with (out / "findings.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    assert not all(c["ok"] for c in evaluate.invariants(out))
+
+
+def test_accept_rejects_a_precision_drop():
+    before = {"score": 0.914, "test": 0.879, "evidence_precision": 1.0}
+    assert not evaluate.accept(before, {"score": 0.933, "test": 0.914, "evidence_precision": 0.944})
+    assert evaluate.accept(before, {"score": 0.933, "test": 0.914, "evidence_precision": 1.0})
+    assert not evaluate.accept(before, {"score": 0.95, "test": 0.85, "evidence_precision": 1.0})
+
+
+class RepairLLM(FakeLLM):
+    """1001/safety first cites a sentence that does not exist; on repair it cites S2 (fixed). 1002/gut is judged
+    'partial' by the verifier; on repair the model withdraws it."""
+
+    async def complete_json(self, *, model, system, user, schema, context=None):
+        if schema is PaperFindings and "failed an independent check" in user:
+            self.calls += 1
+            pmid = re.search(r'pmid="(\d+)"', user).group(1)
+            fixed = {"1001": [_f("safety", "supports", "rats", [2])],
+                     "1002": [_f("gut", "not_addressed", "", [])]}.get(pmid, [])
+            return LLMResult(data=PaperFindings(findings=fixed), model=model)
+        if schema is Verdict and 'pmid="1002"' in user:
+            self.calls += 1
+            return LLMResult(data=Verdict(verdict="partial", note="different outcome"), model=model)
+        return await super().complete_json(model=model, system=system, user=user, schema=schema, context=context)
+
+
+def _bpc_rows(tmp_path, repair):
+    pm, fda = _backends()
+    asyncio.run(run_audit([p for p in _catalog() if p.id == "bpc-157"], llm=RepairLLM(), settings=Settings(),
+                          out_dir=tmp_path, pubmed=pm, fda=fda, log=lambda *_: None, lessons=(), repair=repair))
+    return {(r["pmid"], r["claim_id"]): r for r in csv.DictReader((tmp_path / "findings.csv").open(encoding="utf-8"))}
+
+
+def test_repair_fixes_a_bad_citation_and_allows_withdrawal(tmp_path):
+    off = _bpc_rows(tmp_path / "off", repair=False)
+    assert off[("1001", "safety")]["counts"] == "False" and off[("1001", "safety")]["repair"] == ""
+    on = _bpc_rows(tmp_path / "on", repair=True)
+    fixed = on[("1001", "safety")]
+    assert fixed["counts"] == "True" and fixed["repair"] == "repaired" and fixed["sentence_ids"].startswith("S2")
+    gut = on[("1002", "gut")]
+    assert gut["counts"] == "False" and gut["repair"].startswith("withdrawn")
+    assert on[("1001", "tendon")]["repair"] == ""  # passing findings are untouched
+
+
+# --- watcher -----------------------------------------------------------------------------------------------------
+
+from research_agent.peptide import watch as watch_mod  # noqa: E402
+
+
+class GrowingHTTP(FakeHTTP):
+    """A second PubMed 'week': a new BPC-157 human trial (1004) appears only in date-windowed searches, and FAERS
+    grows from 0 to 12 reports for BPC-157."""
+
+    async def get_json(self, url, params=None, label=""):
+        params = params or {}
+        if "esearch" in url and "[edat]" in params.get("term", "") and "BPC" in params["term"]:
+            return {"esearchresult": {"idlist": ["1004"], "count": "1"}}
+        if url.endswith("event.json") and "BPC" in params.get("search", ""):
+            if "count" in params:
+                return {"results": [{"term": "INJECTION SITE PAIN", "count": 12}]}
+            return {"meta": {"results": {"total": 12}}}
+        return await super().get_json(url, params, label)
+
+
+PAPERS["1004"] = dict(title="BPC-157 for tendinopathy: a randomized controlled trial.",
+                      abstract=["BPC-157 improved tendon healing versus placebo in 60 patients."],
+                      types=["Journal Article", "Randomized Controlled Trial"], mesh=["Humans"],
+                      authors=[("Novak", "J"), ("Horvat", "M")])
+FINDINGS["1004"] = [_f("tendon", "supports", "patients", [1], n=60)]
+
+
+def _watch(tmp_path, http, **kw):
+    pm = PubMedBackend(http)
+    pm.spaced.interval = 0
+    fda = OpenFDABackend(http)
+    fda.spaced.interval = 0
+    return asyncio.run(watch_mod.watch([p for p in _catalog() if p.id in ("bpc-157", "zx-p11")], llm=FakeLLM(),
+                                       settings=Settings(), out_dir=tmp_path, pubmed=pm, fda=fda, gate=False,
+                                       log=lambda *_: None, **kw))
+
+
+def test_watch_publishes_and_reports_changes(tmp_path):
+    first = _watch(tmp_path, FakeHTTP())
+    assert first["status"] == "published" and (tmp_path / "atlas.html").is_file()
+    second = _watch(tmp_path, GrowingHTTP(), since="2026/11/25")
+    d = second["diff"]
+    assert second["status"] == "published"
+    assert {(n["pmid"]) for n in d["new_papers"]} == {"1004"}
+    assert any(e["pmid"] == "1004" and e["claim_id"] == "tendon" for e in d["new_evidence"])
+    assert any(v["claim_id"] == "tendon" and v["from"] == "animal_only" and v["to"] == "limited_human"
+               and v["direction"] == "stronger" for v in d["verdicts"])
+    faers = next(s for s in d["safety"] if s["what"] == "FAERS reports")
+    assert (faers["from"], faers["to"], faers["signal"]) == (0, 12, True)
+    md = (tmp_path / "watch" / "latest.md").read_text(encoding="utf-8")
+    assert "Status: published" in md and "PMID 1004" in md and "⚠ bpc-157: FAERS reports 0 → 12" in md
+    assert len(list((tmp_path / "history").iterdir())) == 1  # first run archived
+
+
+def test_watch_holds_when_a_check_fails(tmp_path, monkeypatch):
+    _watch(tmp_path, FakeHTTP())
+    before = (tmp_path / "cells.csv").read_text(encoding="utf-8")
+    monkeypatch.setattr(watch_mod.evaluate, "invariants",
+                        lambda d: [{"check": "negative control has no primary source", "ok": False, "detail": "x"}])
+    rep = _watch(tmp_path, GrowingHTTP(), since="2026/11/25")
+    assert rep["status"] == "held" and "negative control" in rep["status_reason"]
+    assert (tmp_path / "cells.csv").read_text(encoding="utf-8") == before  # published output untouched
+    assert "Status: held" in (tmp_path / "watch" / "latest.md").read_text(encoding="utf-8")
+
+
+def test_no_change_week(tmp_path):
+    _watch(tmp_path, FakeHTTP())
+    rep = _watch(tmp_path, FakeHTTP(), since="2026/11/25")
+    assert rep["status"] == "published" and not rep["diff"]["changed"]
+    assert "No verdict, evidence or safety change." in (tmp_path / "watch" / "latest.md").read_text(encoding="utf-8")
+
+
+def test_watch_keeps_new_papers_after_their_window(tmp_path):
+    _watch(tmp_path, FakeHTTP())
+    _watch(tmp_path, GrowingHTTP(), since="2026/11/25")
+    third = _watch(tmp_path, FakeHTTP(), since="2026/12/02")  # 1004 no longer in any date window
+    rows = list(csv.DictReader((tmp_path / "findings.csv").open(encoding="utf-8")))
+    assert any(r["pmid"] == "1004" and r["counts"] == "True" for r in rows)
+    assert third["diff"]["verdicts"] == []  # the human trial's verdict holds; nothing vanished
+
+
+def test_fresh_review_detected_from_title():
+    rec = Record(pmid="9", title="Atrial fibrillation with semaglutide: a systematic review and meta-analysis.",
+                 pub_types=["Journal Article"])
+    assert levels.finding_level(rec, "humans") == "review"
+    rct = Record(pmid="8", title="A randomized trial, with a review of prior work.",
+                 pub_types=["Randomized Controlled Trial"])
+    assert levels.record_level(rct) == "human_rct"
+
+
+# --- official Track 2 adapter ------------------------------------------------------------------------------------
+
+from research_agent.peptide import track2  # noqa: E402
+
+
+def _fx(stance, level, counts=True, pmid="1"):
+    return {"pmid": pmid, "stance": stance, "level": level, "counts": counts, "species": "x"}
+
+
+def test_track2_mapping():
+    m = lambda fs, k="efficacy": track2.map_verdict(fs, k)[0]  # noqa: E731
+    assert m([]) == "no_evidence_found"
+    assert m([_fx("supports", "review")]) == "no_evidence_found"  # reviews never count
+    assert m([_fx("supports", "human_rct")]) == "rct_supported"
+    assert m([_fx("supports", "human_case")]) == "human_uncontrolled"
+    assert m([_fx("supports", "animal")]) == "animal_only"
+    assert m([_fx("no_effect", "human_rct")]) == "contradicted"  # AOD-9604 pattern
+    assert m([_fx("supports", "human_rct", pmid="1"), _fx("no_effect", "human_trial", pmid="2")]) == "rct_supported"
+    assert m([_fx("supports", "human_rct", counts=False), _fx("supports", "animal")]) == "animal_only"
+    v, basis, _ = track2.map_verdict([_fx("supports", "human_case", pmid="9"), _fx("supports", "animal")], "harm")
+    assert v == "human_uncontrolled" and [b["pmid"] for b in basis] == ["9"]
+
+
+def test_track2_compounds_and_scoring():
+    comps = track2.official_compounds()
+    assert len(comps) == 24 and comps["aod-9604"]["status_hypothesis"] == "failed"
+    aod = track2.peptide_for("AOD-9604", comps)
+    assert aod.terms == ("AOD-9604", "AOD 9604", "hGH fragment 176-191") and aod.fda_names == ("AOD-9604",)
+    tb = track2.peptide_for("TB-500", comps)
+    assert "thymosin beta-4" not in [t.lower() for t in tb.terms] and tb.proxy_terms  # ours keeps the proxy apart
+    gold = track2.load_jsonl(track2.OFFICIAL / "claims.jsonl")
+    perfect = [{"id": g["id"], "verdict": g["verdict"], "cited_ids": []} for g in gold]
+    s = track2.score(gold, perfect)
+    assert s["accuracy"] == 1.0 and s["macro_f1"] == 1.0 and s["control_accuracy"] == 1.0
+    const = [{"id": g["id"], "verdict": "rct_supported", "cited_ids": []} for g in gold]
+    assert track2.score(gold, const)["macro_f1"] <= s["majority_baseline"]["macro_f1"] + 1e-9
+
+
+def test_track2_not_factual_short_circuits(tmp_path):
+    class SpecLLM(FakeLLM):
+        async def complete_json(self, *, model, system, user, schema, context=None):
+            self.calls += 1
+            return LLMResult(data=track2.ClaimSpec(factual=False, reason="names no outcome"), model=model)
+
+    llm = SpecLLM()
+    pm, fda = _backends()
+    r = asyncio.run(track2.resolve_claim({"id": "c011", "compound": "BPC-157", "claim": "supports gut health"},
+                                         llm=llm, settings=Settings(), cache=Cache(tmp_path), pubmed=pm, fda=fda))
+    assert r["verdict"] == "not_a_factual_claim" and r["cited_ids"] == [] and llm.calls == 1
+    assert not pm.http.calls  # no search spent on a claim no document can settle

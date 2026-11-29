@@ -14,6 +14,12 @@ evals/results/scratch/
 # peptide audit: keep outputs and the PubMed search snapshot (search-*.json pins the paper set); model/record caches regenerate
 results/peptide/cache/*
 !results/peptide/cache/search-*.json
+!results/peptide/cache/pinned-*.json
+results/peptide/.staging/
+results/peptide/history/
 results/peptide-smoke/
 results/peptide-semaglutide/
 src/research_agent/domains/__pycache__/
+evals/official/cache/*
+!evals/official/cache/search-*.json
+!evals/official/cache/pinned-*.json
