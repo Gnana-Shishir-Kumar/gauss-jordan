@@ -105,6 +105,52 @@ The live runs have already caught real bugs, all now fixed with tests:
 
 ---
 
+## Deploy to the cloud
+
+One Docker image runs everything. `docker compose` starts three services:
+- **`app`:** the web UI (Peptide atlas and Oncology briefs), behind a password.
+- **`watcher`:** re-audits the peptide atlas weekly and publishes only runs that pass every check.
+- **`caddy`** (optional): HTTPS with an automatic certificate.
+
+Everything the agent writes lives on a persistent volume, so redeploys keep it: the published atlas, watch reports, archived runs, the lessons ledger and the PubMed search snapshot. On each start, the image adds any new seed files to the volume and refreshes the labelled gold sets, but it never overwrites what the agent has written.
+
+**You need:**
+- **A Linux VM:** 2 vCPU, 4 GB RAM and 20–30 GB disk, CPU only. All model inference runs on Nebius Token Factory. It needs a public IP and ports 22, 80 and 443 open.
+- **Docker Engine with the Compose plugin** on the VM (Compose 2.24 or newer, for optional `.env` files).
+- **API keys:**
+  - `NEBIUS_API_KEY` (required);
+  - `NCBI_API_KEY` (free, recommended): PubMed allows 10 requests per second with it instead of 3;
+  - `TAVILY_API_KEY` (optional): only needed for vendor URLs, `--discover` and the oncology mode.
+- **A domain** (optional): only if you want HTTPS; otherwise use an SSH tunnel.
+
+**Steps:**
+
+```bash
+# 1. on the VM
+git clone https://github.com/Gnana-Shishir-Kumar/gauss-jordan.git && cd gauss-jordan
+cp .env.example .env        # set NEBIUS_API_KEY, APP_PASSWORD (+ NCBI_API_KEY, DOMAIN, WATCH_* if wanted)
+
+# 2. start: app + weekly watcher (add --profile https for Caddy + a certificate for $DOMAIN)
+docker compose up -d --build
+
+# 3. check it
+docker compose exec app peptide-eval invariants results/peptide   # all checks should say ok
+docker compose exec watcher peptide-scheduler --next              # when the next weekly run is
+docker compose exec watcher peptide-scheduler --once              # run one watch now (optional)
+```
+
+Open the UI at `https://$DOMAIN`. Without a domain, open an SSH tunnel with `ssh -L 8501:localhost:8501 user@VM_IP` and use http://localhost:8501. `APP_PASSWORD` is asked for once per browser session.
+
+| Task | Command |
+|---|---|
+| Latest watch report | `docker compose exec app cat results/peptide/watch/latest.md` |
+| Watcher schedule and log | `docker compose logs -f watcher`, plus `results/peptide/watch/schedule.log` |
+| Change the schedule | set `WATCH_DAY`, `WATCH_HOUR` (UTC), `WATCH_LEARN` (monthly / never / always) in `.env`, then `docker compose up -d` |
+| Update to a new version | `git pull && docker compose up -d --build` |
+| Back up everything | `docker compose cp app:/data ./gauss-backup` |
+
+Running costs: the VM, plus model calls. A typical week takes about 30 calls, a week with no new papers 0, and the monthly learning round about 200. PubMed and openFDA are free.
+
 ## Repository layout
 
 ```
