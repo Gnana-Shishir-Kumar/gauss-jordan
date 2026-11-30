@@ -1,14 +1,18 @@
-# Run on a VM:   docker compose up -d --build                 (UI on 127.0.0.1:8501, reach it via SSH tunnel)
-# With HTTPS:    DOMAIN=briefs.example.org in .env, then
-#                docker compose --profile https up -d --build  (Caddy gets a certificate automatically)
-# CLI on the VM: docker compose exec app research "question"
+# Gauss-Jordan Agent on a VM.
+#   Start:        docker compose up -d --build                 (UI on 127.0.0.1:8501, reach it via SSH tunnel)
+#   With HTTPS:   DOMAIN=agent.example.org in .env, then
+#                 docker compose --profile https up -d --build  (Caddy gets a certificate automatically)
+#   Watch now:    docker compose exec watcher peptide-scheduler --once
+#   Next run:     docker compose exec watcher peptide-scheduler --next
+#   CLI:          docker compose exec app peptide-eval invariants results/peptide
+#                 docker compose exec app research "question"          (oncology briefs)
 services:
   app:
     build: .
-    image: oncology-briefs:latest
+    image: gauss-jordan:latest
     restart: unless-stopped
     env_file:
-      - path: .env  # NEBIUS_API_KEY, TAVILY_API_KEY (and optional model overrides)
+      - path: .env  # NEBIUS_API_KEY (+ TAVILY_API_KEY, NCBI_API_KEY, model overrides)
         required: false
     environment:
       RESEARCH_DB_PATH: /data/research.db
@@ -19,13 +23,36 @@ services:
     ports:
       - "127.0.0.1:8501:8501"  # localhost only on the VM; public traffic goes through Caddy
 
+  # Re-audits the peptide atlas weekly: new papers, FAERS/FDA refresh, invariants + eval gate, then publish or hold.
+  # It writes to the same volume, so the app shows the new atlas as soon as a run publishes.
+  watcher:
+    image: gauss-jordan:latest
+    depends_on: [app]  # app builds the image
+    restart: unless-stopped
+    command: ["peptide-scheduler"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RESEARCH_DB_PATH: /data/research.db
+      WATCH_DAY: ${WATCH_DAY:-mon}
+      WATCH_HOUR: ${WATCH_HOUR:-7}         # UTC
+      WATCH_LEARN: ${WATCH_LEARN:-monthly} # monthly | never | always
+      WATCH_EXTRA: ${WATCH_EXTRA:-}        # e.g. --discover (needs TAVILY_API_KEY)
+    healthcheck:
+      disable: true  # no web server in this service
+    volumes:
+      - research-data:/data
+
   caddy:
     image: caddy:2.8.4
     profiles: ["https"]
     restart: unless-stopped
     depends_on: [app]
     environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN in .env to use the https profile}
+      # Not ":?" (required): Compose checks every service's variables even when its profile is off, so a required
+      # DOMAIN made the plain "docker compose up" (no domain, SSH tunnel) fail. Caddy refuses to start without it.
+      DOMAIN: ${DOMAIN:-}
     ports:
       - "80:80"
       - "443:443"

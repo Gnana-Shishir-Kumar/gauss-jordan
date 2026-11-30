@@ -5,9 +5,30 @@
 .git/
 .claude/
 .pytest_cache/
+.ruff_cache/
 **/__pycache__/
 *.db
 *.db-*
+*.log
 dist/
 tests/
-evals/
+demo/
+docs/
+integrations/
+PR_BODY.md
+research.db*
+
+# Oncology eval outputs are not needed at runtime.
+evals/results/
+
+# Peptide data ships as seed data for the /data volume: outputs, the PubMed search snapshot and pinned papers.
+# Model/record caches regenerate (and are not in git); scratch runs and archives stay local.
+results/peptide/cache/*
+!results/peptide/cache/search-*.json
+!results/peptide/cache/pinned-*.json
+results/peptide/.staging/
+results/peptide/history/
+results/peptide-*/
+evals/official/cache/*
+!evals/official/cache/search-*.json
+evals/peptide/results/
